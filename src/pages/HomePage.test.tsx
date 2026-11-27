@@ -65,7 +65,8 @@ describe('HomePage', () => {
     expect(html).toContain('Näin se toimii');
     expect(html).toContain('Mitä saat');
     expect(html).toContain('Sahausoptimointi');
-    expect(html).toContain('<footer');
+    expect(html).not.toContain('<footer');
+    expect(html).not.toContain('home-kicker');
     for (const m of MODELS.slice(0, 3)) {
       expect(html).toContain(m.name);
       expect(html).toContain(m.params[0].label);

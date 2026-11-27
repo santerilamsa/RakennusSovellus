@@ -120,7 +120,6 @@ export default function App() {
           />
         </div>
       ) : (
-        // Alatunniste on vain etusivulla (HomePagen oma).
         <HomePage lang={lang} models={modelsFor(lang)} onOpenCatalog={openCatalog} onOpenModel={openModel} />
       )}
     </>

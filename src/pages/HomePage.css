@@ -118,7 +118,6 @@ button:hover > .home-arrow {
   padding: clamp(32px, 6vw, 72px) 0 clamp(40px, 6vw, 80px);
 }
 
-.home-kicker,
 .home-eyebrow {
   display: inline-block;
   font-size: 0.78rem;
@@ -126,13 +125,6 @@ button:hover > .home-arrow {
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--accent-dark);
-}
-
-.home-kicker {
-  margin-bottom: 14px;
-  padding: 4px 10px;
-  border: 1.5px solid currentColor;
-  border-radius: 999px;
 }
 
 .home-title {
@@ -146,7 +138,6 @@ button:hover > .home-arrow {
 .home-title span {
   display: block;
   color: var(--wood-600);
-  background: linear-gradient(transparent 72%, rgb(217 130 43 / 28%) 72% 92%, transparent 92%);
   width: fit-content;
 }
 
@@ -686,76 +677,6 @@ button:hover > .home-arrow {
   border-radius: var(--radius);
 }
 
-/* ---- Footer ---- */
-
-.home-footer {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 18px 32px;
-  margin: 24px -16px 0;
-  padding: 32px clamp(16px, 4vw, 40px) 28px;
-  background: var(--steel-900);
-  color: var(--steel-200);
-  border-top: 4px solid var(--accent);
-  border-radius: 14px 14px 0 0;
-}
-
-.home-footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.home-footer-brand strong {
-  color: var(--steel-50);
-  font-size: 1.05rem;
-}
-
-.home-footer-brand p {
-  font-size: 0.88rem;
-  color: var(--steel-400);
-}
-
-.home-footer-mark {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border-radius: 8px;
-  background: linear-gradient(135deg, var(--wood-300), var(--wood-500));
-  color: var(--steel-900);
-  font-size: 22px;
-  font-weight: 900;
-}
-
-.home-footer-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 20px;
-}
-
-.home-footer-link {
-  padding: 6px 0;
-  background: none;
-  border: 0;
-  color: var(--steel-200);
-  cursor: pointer;
-}
-
-.home-footer-link:hover {
-  color: var(--accent);
-}
-
-.home-footer-note {
-  grid-column: 1 / -1;
-  padding-top: 16px;
-  border-top: 1px solid rgb(138 151 164 / 25%);
-  font-size: 0.8rem;
-  color: var(--steel-400);
-}
-
 /* ---- Responsiivisuus ---- */
 
 @media (max-width: 960px) {
@@ -781,10 +702,6 @@ button:hover > .home-arrow {
 
   .home-cats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .home-footer {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
