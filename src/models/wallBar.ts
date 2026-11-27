@@ -252,17 +252,23 @@ export function createWallBarModel(lang: Lang = 'fi'): ProjectModel {
 
       // --- Vaiheet ---
       const S = tx.steps;
-      const step = (id: keyof typeof S, highlightPartIds: string[], stepToolIds: string[]): BuildStep => ({
+      const step = (
+        id: keyof typeof S,
+        highlightPartIds: string[],
+        stepToolIds: string[],
+        assemblesPartIds?: string[],
+      ): BuildStep => ({
         id,
         title: S[id].title,
         text: S[id].text(ctx),
         highlightPartIds,
+        ...(assemblesPartIds ? { assemblesPartIds } : {}),
         toolIds: stepToolIds,
       });
       const rackIds = hasRack ? ['glass-slat', 'glass-spacer'] : [];
       const steps: BuildStep[] = [
         step('cut', parts.map((p) => p.id), ['tape', 'square', 'pencil', 'circular-saw', 'miter-saw']),
-        step('mark', ['side'], ['tape', 'square', 'pencil']),
+        step('mark', ['side'], ['tape', 'square', 'pencil'], []),
         step('frame', ['side', 'top', 'back-rail'], ['drill', 'bits', 'clamps', 'square']),
         step('shelf', ['shelf', 'lip', 'back-rail'], ['drill', 'bits', 'clamps', 'tape']),
         ...(hasRack ? [step('rack', rackIds, ['tape', 'pencil', 'drill', 'bits', 'clamps'])] : []),

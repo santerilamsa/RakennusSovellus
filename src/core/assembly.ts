@@ -44,8 +44,9 @@ const STAGE_HOLD = 0.6;
 const EMPTY_STAGE = 1.2;
 
 /**
- * Laskee kokoamisjärjestyksen. Kappale kootaan ensimmäisessä vaiheessa, joka korostaa
- * sen osaa, pois lukien vaiheet jotka korostavat kaikkia osia (esim. sahaus, hionta).
+ * Laskee kokoamisjärjestyksen. Kappale kootaan ensimmäisessä vaiheessa, jonka
+ * `assemblesPartIds` sisältää sen osan. Jos kenttää ei ole, käytetään korostettuja osia,
+ * pois lukien vaiheet jotka korostavat kaikkia osia (esim. sahaus, hionta).
  * Kappaleet, joita mikään vaihe ei mainitse, kootaan viimeisessä vaiheessa.
  * Vaiheen sisällä kappaleet tulevat alhaalta ylöspäin.
  */
@@ -61,8 +62,9 @@ export function buildAssemblyPlan(result: BuildResult): AssemblyPlan {
   const lastStep = Math.max(0, steps.length - 1);
   const stepOf = new Map<string, number>();
   steps.forEach((s, i) => {
-    if (coversAll(s.highlightPartIds)) return;
-    for (const id of s.highlightPartIds) if (!stepOf.has(id)) stepOf.set(id, i);
+    // Erikseen annettu kokoamislista ohittaa päättelyn (merkintävaiheet antavat tyhjän listan).
+    const ids = s.assemblesPartIds ?? (coversAll(s.highlightPartIds) ? [] : s.highlightPartIds);
+    for (const id of ids) if (!stepOf.has(id)) stepOf.set(id, i);
   });
 
   const stageCount = Math.max(1, steps.length);

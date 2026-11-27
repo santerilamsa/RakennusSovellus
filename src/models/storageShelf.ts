@@ -199,16 +199,22 @@ export function createStorageShelfModel(lang: Lang = 'fi'): ProjectModel {
 
       // --- Vaiheet ---
       const S = tx.steps;
-      const step = (id: keyof typeof S, highlightPartIds: string[], stepToolIds: string[]): BuildStep => ({
+      const step = (
+        id: keyof typeof S,
+        highlightPartIds: string[],
+        stepToolIds: string[],
+        assemblesPartIds?: string[],
+      ): BuildStep => ({
         id,
         title: S[id].title,
         text: S[id].text(ctx),
         highlightPartIds,
+        ...(assemblesPartIds ? { assemblesPartIds } : {}),
         toolIds: stepToolIds,
       });
       const steps: BuildStep[] = [
         step('cut', ['post', 'rail', 'end-rail', 'slat'], ['tape', 'square', 'pencil', 'circular-saw', 'miter-saw']),
-        step('mark', ['post'], ['tape', 'square', 'pencil']),
+        step('mark', ['post'], ['tape', 'square', 'pencil'], []),
         step('ends', ['post', 'end-rail'], ['drill', 'bits', 'clamps', 'square']),
         step('rails', ['rail', 'post'], ['drill', 'bits', 'clamps', 'tape', 'square']),
         step('slats', ['slat'], ['drill', 'bits', 'tape', 'pencil']),

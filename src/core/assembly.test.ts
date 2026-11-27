@@ -82,6 +82,13 @@ describe('buildAssemblyPlan', () => {
     expect(p.pieces.find((x) => x.partId === 'b')!.stepIndex).toBe(1);
   });
 
+  it('assemblesPartIds ohittaa korostuksen: tyhjä lista ei kokoa mitään', () => {
+    const mark = { ...step('mark', ['a']), assemblesPartIds: [] };
+    const p = buildAssemblyPlan(result([part('a', [10]), part('b', [20])], [mark, step('s2', ['a', 'b'])]));
+    expect(p.pieces.every((x) => x.stepIndex === 1)).toBe(true);
+    expect(p.stages[0].highlightPartIds).toEqual(['a']);
+  });
+
   it('toimii ilman vaiheita', () => {
     const p = buildAssemblyPlan(result([part('a', [10, 30])], []));
     expect(p.stages).toHaveLength(1);
@@ -135,6 +142,23 @@ describe('kaikki mallit', () => {
       expect(new Set(plan.pieces.map((p) => p.stepIndex)).size).toBeGreaterThanOrEqual(2);
     });
   }
+
+  it('merkintävaihe ei kokoa osia, ja jakajallinen seinähylly kokoaa rungon runkovaiheessa', () => {
+    for (const model of MODELS) {
+      const r = model.build(defaultValues(model));
+      const plan = buildAssemblyPlan(r);
+      const mark = r.steps.findIndex((s) => s.id === 'mark');
+      if (mark >= 0) expect(plan.pieces.filter((p) => p.stepIndex === mark), model.id).toHaveLength(0);
+    }
+    const shelf = MODELS.find((m) => m.id === 'wall-shelf')!;
+    const width = shelf.params.find((p) => p.id === 'width')!.max;
+    const v = { ...defaultValues(shelf), width };
+    const r = shelf.build(v);
+    expect(r.parts.some((p) => p.id === 'divider')).toBe(true);
+    const plan = buildAssemblyPlan(r);
+    const frame = r.steps.findIndex((s) => s.id === 'frame');
+    expect(plan.pieces.some((p) => p.stepIndex === frame && p.partId === 'side')).toBe(true);
+  });
 });
 
 describe('stageFrames, stageGather ja resultAt', () => {
