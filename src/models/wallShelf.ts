@@ -243,17 +243,23 @@ export function createWallShelfModel(lang: Lang = 'fi'): ProjectModel {
 
       // --- Vaiheet ---
       const S = tx.steps;
-      const step = (id: keyof typeof S, highlightPartIds: string[], stepToolIds: string[]): BuildStep => ({
+      const step = (
+        id: keyof typeof S,
+        highlightPartIds: string[],
+        stepToolIds: string[],
+        assemblesPartIds?: string[],
+      ): BuildStep => ({
         id,
         title: S[id].title,
         text: S[id].text(ctx),
         highlightPartIds,
+        ...(assemblesPartIds ? { assemblesPartIds } : {}),
         toolIds: stepToolIds,
       });
       const dividerIds = hasDivider ? ['divider'] : [];
       const steps: BuildStep[] = [
         step('cut', parts.map((p) => p.id), ['tape', 'square', 'pencil', 'circular-saw', 'miter-saw']),
-        step('mark', ['side', ...dividerIds], ['tape', 'square', 'pencil']),
+        step('mark', ['side', ...dividerIds], ['tape', 'square', 'pencil'], []),
         ...(hasDivider ? [step('divider', ['divider', 'shelf'], ['drill', 'bits', 'clamps', 'square'])] : []),
         step('frame', ['side', 'shelf'], ['drill', 'bits', 'clamps', 'square', 'tape']),
         step('rails', ['hanging-rail', ...dividerIds], ['drill', 'bits', 'clamps']),

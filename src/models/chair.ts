@@ -249,16 +249,22 @@ export function createChairModel(lang: Lang = 'fi'): ProjectModel {
 
       // --- Vaiheet ---
       const S = tx.steps;
-      const step = (id: keyof typeof S, highlightPartIds: string[], stepToolIds: string[]): BuildStep => ({
+      const step = (
+        id: keyof typeof S,
+        highlightPartIds: string[],
+        stepToolIds: string[],
+        assemblesPartIds?: string[],
+      ): BuildStep => ({
         id,
         title: S[id].title,
         text: S[id].text(ctx),
         highlightPartIds,
+        ...(assemblesPartIds ? { assemblesPartIds } : {}),
         toolIds: stepToolIds,
       });
       const steps: BuildStep[] = [
         step('cut', parts.map((p) => p.id), ['tape', 'square', 'pencil', 'circular-saw', 'miter-saw']),
-        step('mark', ['back-leg', 'front-leg'], ['tape', 'square', 'pencil', 'drill']),
+        step('mark', ['back-leg', 'front-leg'], ['tape', 'square', 'pencil', 'drill'], []),
         step('sides', ['back-leg', 'front-leg', 'side-apron', 'side-stretcher'], ['drill', 'bits', 'clamps', 'square']),
         step('frame', ['cross-apron', 'back-stretcher'], ['drill', 'bits', 'clamps', 'square', 'tape']),
         step('back', ['back-slat'], ['drill', 'bits', 'clamps', 'tape']),

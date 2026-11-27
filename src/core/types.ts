@@ -50,6 +50,11 @@ export interface BuildStep {
   text: string;
   /** Osat, jotka korostetaan 3D-näkymässä tämän vaiheen aikana. */
   highlightPartIds: string[];
+  /**
+   * Osat, jotka kokoamisanimaatio kokoaa tässä vaiheessa. Puuttuessa päätellään
+   * highlightPartIds-kentästä. Tyhjä lista = vaihe ei kokoa mitään (esim. merkintä).
+   */
+  assemblesPartIds?: string[];
   toolIds: string[];
 }
 

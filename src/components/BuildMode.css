@@ -425,11 +425,6 @@
 }
 
 /* Avausnappi ohjesivun 3D-näkymän alla. */
-.build-mode-open {
-  margin: 8px;
-  align-self: flex-end;
-}
-
 /* ---- Kapeat näytöt: kaikki allekkain, kuvanauha vaakasuunnassa ---- */
 
 @media (max-width: 1100px) {

@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type ComponentRef, type Ref, type RefObject } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Edges, Grid, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -23,6 +32,8 @@ interface Props {
    * Uusi `key` toistaa välin uudelleen. Omat Kokoa- ja toistokontrollit piilotetaan.
    */
   segment?: { start: number; end: number; key: string | number };
+  /** Lisänappi työkalurivin loppuun (esim. rakennustilan avaus). Ei näytetä ohjatussa tilassa. */
+  toolbarExtra?: ReactNode;
 }
 
 /** Millimetrit → three.js-yksiköt (1 yksikkö = 1 m). */
@@ -78,6 +89,7 @@ export function Viewer3D({
   onAssembleStart,
   videoName,
   segment,
+  toolbarExtra,
 }: Props) {
   const [showDims, setShowDims] = useState(true);
   const [resetKey, setResetKey] = useState(0);
@@ -381,6 +393,7 @@ export function Viewer3D({
           {m.viewer.assemble}
         </button>
         )}
+        {!segment && toolbarExtra}
       </div>
 
       {segment ? null : animOn ? (
