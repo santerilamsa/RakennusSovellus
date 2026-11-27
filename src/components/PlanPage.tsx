@@ -8,6 +8,7 @@ import { defaultValues } from '../models';
 import { routeHref } from '../route';
 import { CutListPanel } from './CutListPanel';
 import { FastenersToolsPanel } from './FastenersToolsPanel';
+import { BuildMode } from './BuildMode';
 import { ParamPanel } from './ParamPanel';
 import { ShoppingListPanel } from './ShoppingListPanel';
 import { StepsPanel } from './StepsPanel';
@@ -29,6 +30,7 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
   const [values, setValues] = useState(initialValues);
   const [tab, setTab] = useState<TabId>('steps');
   const [stepIndex, setStepIndex] = useState(0);
+  const [buildMode, setBuildMode] = useState(false);
   const { m, t, fmt, shoppingLabels } = useT();
 
   const result = useMemo(() => model.build(values), [model, values]);
@@ -112,7 +114,27 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
             />
           </aside>
           <section className="viewer-wrap" aria-label={m.plan.viewerLabel}>
-            <Viewer3D result={result} highlightPartIds={highlightPartIds} />
+            <Viewer3D
+              result={result}
+              highlightPartIds={highlightPartIds}
+              activeStep={activeStep}
+              onStepChange={setStepIndex}
+              onAssembleStart={() => setTab('steps')}
+              videoName={model.id}
+            />
+            {steps.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-primary build-mode-open"
+                title={m.buildMode.openTitle}
+                onClick={() => {
+                  setTab('steps');
+                  setBuildMode(true);
+                }}
+              >
+                {m.buildMode.open}
+              </button>
+            )}
             {tab === 'steps' && steps[activeStep] && (
               <div className="viewer-caption">
                 {t(m.plan.stepCaption, { n: activeStep + 1, title: steps[activeStep].title })}
@@ -153,6 +175,16 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
           </div>
         </section>
       </div>
+      {buildMode && (
+        <BuildMode
+          model={model}
+          values={values}
+          result={result}
+          step={activeStep}
+          onStepChange={setStepIndex}
+          onClose={() => setBuildMode(false)}
+        />
+      )}
     </>
   );
 }
