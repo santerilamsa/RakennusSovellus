@@ -1,10 +1,27 @@
 import type { ParamValues, ProjectModel } from '../core/types';
 import { LANGS, type Lang } from '../i18n/lang';
 import { createTableModel } from './table';
+import { createChairModel } from './chair';
+import { createCoffeeTableModel } from './coffeeTable';
+import { createOutdoorChairModel } from './outdoorChair';
+import { createPicnicTableModel } from './picnicTable';
+import { createStorageChestModel } from './storageChest';
+import { createStorageShelfModel } from './storageShelf';
 import { createWallBarModel } from './wallBar';
+import { createWallShelfModel } from './wallShelf';
 
 /** Mallien tehtaat: kieli vaikuttaa vain teksteihin, ei laskentaan. */
-const FACTORIES: ((lang: Lang) => ProjectModel)[] = [createTableModel, createWallBarModel];
+const FACTORIES: ((lang: Lang) => ProjectModel)[] = [
+  createTableModel,
+  createCoffeeTableModel,
+  createChairModel,
+  createOutdoorChairModel,
+  createPicnicTableModel,
+  createWallBarModel,
+  createWallShelfModel,
+  createStorageShelfModel,
+  createStorageChestModel,
+];
 
 const BY_LANG = Object.fromEntries(LANGS.map((l) => [l, FACTORIES.map((f) => f(l))])) as Record<
   Lang,

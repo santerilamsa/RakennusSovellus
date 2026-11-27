@@ -33,10 +33,8 @@ export const en: Messages = {
   pcsOne: '{n} pc',
   upcoming: {
     workbench: { name: 'Workbench', adjusts: ['length', 'depth', 'height'] },
-    'wall-shelf': { name: 'Wall shelf', adjusts: ['width', 'shelf spacing', 'shelves'] },
     planter: { name: 'Raised garden bed', adjusts: ['length', 'width', 'height'] },
     'outdoor-bench': { name: 'Outdoor bench', adjusts: ['length', 'seat height'] },
-    'outdoor-chair': { name: 'Outdoor chair', adjusts: ['seat width', 'seat height'] },
     'kids-chair': { name: "Kids' chair", adjusts: ['seat height', 'width'] },
     'lumber-rack': { name: 'Lumber rack', adjusts: ['height', 'arms', 'levels'] },
     drawers: { name: 'Chest of drawers', adjusts: ['opening size', 'drawers'] },

@@ -32,10 +32,8 @@ export const fi = {
   pcsOne: '{n} kpl',
   upcoming: {
     workbench: { name: 'Työpenkki', adjusts: ['pituus', 'syvyys', 'korkeus'] },
-    'wall-shelf': { name: 'Seinähylly', adjusts: ['leveys', 'hyllyväli', 'tasot'] },
     planter: { name: 'Kasvatuslaatikko', adjusts: ['pituus', 'leveys', 'korkeus'] },
     'outdoor-bench': { name: 'Ulkopenkki', adjusts: ['pituus', 'istuinkorkeus'] },
-    'outdoor-chair': { name: 'Ulkotuoli', adjusts: ['istuinleveys', 'istuinkorkeus'] },
     'kids-chair': { name: 'Lasten tuoli', adjusts: ['istuinkorkeus', 'leveys'] },
     'lumber-rack': { name: 'Lautateline', adjusts: ['korkeus', 'varret', 'tasot'] },
     drawers: { name: 'Laatikosto', adjusts: ['aukon koko', 'laatikot'] },
