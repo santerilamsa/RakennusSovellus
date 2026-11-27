@@ -193,6 +193,7 @@ export const en: Messages = {
     'screw-4.5x50': 'Wood screw 4.5×50',
     'screw-5x80': 'Wood screw 5×80',
     'screw-6x120': 'Wood screw 6×120',
+    'wall-plug-8': 'Wall plug 8 mm',
     'glue-wood': 'Wood glue D3 (750 ml)',
   },
   toolNames: {
@@ -205,5 +206,8 @@ export const en: Messages = {
     bits: 'Driver bits (Torx)',
     clamps: 'Clamps',
     sander: 'Sander',
+    level: 'Spirit level',
+    torch: 'Gas torch',
+    'wire-brush': 'Wire brush',
   },
 };

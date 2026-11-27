@@ -1,9 +1,10 @@
 import type { ParamValues, ProjectModel } from '../core/types';
 import { LANGS, type Lang } from '../i18n/lang';
 import { createTableModel } from './table';
+import { createWallBarModel } from './wallBar';
 
 /** Mallien tehtaat: kieli vaikuttaa vain teksteihin, ei laskentaan. */
-const FACTORIES: ((lang: Lang) => ProjectModel)[] = [createTableModel];
+const FACTORIES: ((lang: Lang) => ProjectModel)[] = [createTableModel, createWallBarModel];
 
 const BY_LANG = Object.fromEntries(LANGS.map((l) => [l, FACTORIES.map((f) => f(l))])) as Record<
   Lang,

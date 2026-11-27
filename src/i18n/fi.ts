@@ -192,6 +192,7 @@ export const fi = {
     'screw-4.5x50': 'Puuruuvi 4,5×50',
     'screw-5x80': 'Puuruuvi 5×80',
     'screw-6x120': 'Puuruuvi 6×120',
+    'wall-plug-8': 'Yleistulppa 8 mm',
     'glue-wood': 'Puuliima D3 (750 ml)',
   },
   toolNames: {
@@ -204,5 +205,8 @@ export const fi = {
     bits: 'Ruuvikärjet (Torx)',
     clamps: 'Puristimet',
     sander: 'Hiomakone',
+    level: 'Vesivaaka',
+    torch: 'Kaasupoltin',
+    'wire-brush': 'Teräsharja',
   },
 };

@@ -10,8 +10,12 @@ export interface LumberProfile {
 }
 
 export const PROFILES: LumberProfile[] = [
+  { id: '22x45', label: '22×45', thickness: 22, width: 45, kind: 'höylätty', pricePerMeter: 0.9 },
+  { id: '22x70', label: '22×70', thickness: 22, width: 70, kind: 'höylätty', pricePerMeter: 1.3 },
   { id: '22x95', label: '22×95', thickness: 22, width: 95, kind: 'höylätty', pricePerMeter: 1.6 },
   { id: '22x120', label: '22×120', thickness: 22, width: 120, kind: 'höylätty', pricePerMeter: 2.1 },
+  { id: '22x145', label: '22×145', thickness: 22, width: 145, kind: 'höylätty', pricePerMeter: 2.6 },
+  { id: '22x195', label: '22×195', thickness: 22, width: 195, kind: 'höylätty', pricePerMeter: 3.6 },
   { id: '28x95', label: '28×95', thickness: 28, width: 95, kind: 'höylätty', pricePerMeter: 2.0 },
   { id: '42x42', label: '42×42', thickness: 42, width: 42, kind: 'höylätty', pricePerMeter: 1.5 },
   { id: '48x48', label: '48×48', thickness: 48, width: 48, kind: 'höylätty', pricePerMeter: 1.7 },
@@ -37,6 +41,7 @@ export const FASTENERS: Fastener[] = [
   { id: 'screw-4.5x50', name: 'Puuruuvi 4,5×50', packSize: 200, packPrice: 11.9 },
   { id: 'screw-5x80', name: 'Puuruuvi 5×80', packSize: 100, packPrice: 12.9 },
   { id: 'screw-6x120', name: 'Puuruuvi 6×120', packSize: 50, packPrice: 14.9 },
+  { id: 'wall-plug-8', name: 'Yleistulppa 8 mm', packSize: 20, packPrice: 4.5 },
   { id: 'glue-wood', name: 'Puuliima D3 (750 ml)', packSize: 1, packPrice: 11.5 },
 ];
 
@@ -56,6 +61,9 @@ export const TOOLS: Tool[] = [
   { id: 'bits', name: 'Ruuvikärjet (Torx)' },
   { id: 'clamps', name: 'Puristimet' },
   { id: 'sander', name: 'Hiomakone', optional: true },
+  { id: 'level', name: 'Vesivaaka' },
+  { id: 'torch', name: 'Kaasupoltin', optional: true },
+  { id: 'wire-brush', name: 'Teräsharja', optional: true },
 ];
 
 export const profileById = (id: string) => PROFILES.find((p) => p.id === id);
