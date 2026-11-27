@@ -1,195 +1,92 @@
-import { useEffect, useMemo, useState } from 'react';
-import { optimizeCuts } from './core/cutOptimizer';
-import { buildShoppingList } from './core/shoppingList';
-import type { Difficulty, ParamValues, ProjectModel } from './core/types';
-import { CutListPanel } from './components/CutListPanel';
-import { FastenersToolsPanel } from './components/FastenersToolsPanel';
-import { formatEur } from './components/format';
-import { ParamPanel } from './components/ParamPanel';
-import { ShoppingListPanel } from './components/ShoppingListPanel';
-import { StepsPanel } from './components/StepsPanel';
-import { Viewer3D } from './components/Viewer3D';
-import { MODELS, defaultValues } from './models';
-import { readUrlState, toQueryString } from './urlState';
+import { useEffect, useState, type MouseEvent } from 'react';
+import { CatalogPage } from './components/CatalogPage';
+import { PlanPage } from './components/PlanPage';
+import { TopBar } from './components/TopBar';
+import type { Category } from './core/types';
+import { MODELS } from './models';
+import { parseRoute, routeHref, type Route } from './route';
 
-type TabId = 'shopping' | 'cuts' | 'tools' | 'steps';
-
-const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Helppo', 2: 'Keskitaso', 3: 'Vaativa' };
-
-function initialState(): { model: ProjectModel; values: ParamValues } {
-  return readUrlState(window.location.search, MODELS);
+/** Merkitään history.stateen, kun ohjesivu avattiin katalogista → paluu = history.back(). */
+interface HistoryState {
+  fromCatalog?: boolean;
 }
 
+const currentRoute = () => parseRoute(window.location.search, MODELS);
+
+/** Tavallinen vasen klikkaus ilman muokkausnäppäimiä (muuten annetaan selaimen avata uusi välilehti). */
+const isPlainClick = (e: MouseEvent) =>
+  e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
 export default function App() {
-  const [{ model, values }, setState] = useState(initialState);
-  const [tab, setTab] = useState<TabId>('steps');
-  const [stepIndex, setStepIndex] = useState(0);
-  const [copied, setCopied] = useState<'ok' | 'fail' | null>(null);
-
-  const result = useMemo(() => model.build(values), [model, values]);
-  const plan = useMemo(() => optimizeCuts(result.parts), [result]);
-  const shopping = useMemo(() => buildShoppingList(plan, result.fasteners), [plan, result]);
-
-  // Pidä URL synkronissa, jotta mitoitetun ohjeen voi jakaa linkillä.
-  useEffect(() => {
-    const qs = toQueryString(model, values);
-    const url = `${window.location.pathname}?${qs}${window.location.hash}`;
-    if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
-      window.history.replaceState(null, '', url);
-    }
-  }, [model, values]);
+  // `visit` kasvaa jokaisella navigoinnilla, jotta ohjesivu alustuu URL:n mitoista uudelleen.
+  const [{ route, visit }, setNav] = useState(() => ({ route: currentRoute(), visit: 0 }));
 
   useEffect(() => {
-    const onPop = () => setState(initialState());
+    const onPop = () => setNav((n) => ({ route: currentRoute(), visit: n.visit + 1 }));
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   useEffect(() => {
-    if (!copied) return;
-    const t = window.setTimeout(() => setCopied(null), 2000);
-    return () => window.clearTimeout(t);
-  }, [copied]);
+    document.title =
+      route.view === 'plan' ? `${route.model.name} – RakennusApp` : 'Rakennusohjeet – RakennusApp';
+  }, [route]);
 
-  const steps = result.steps;
-  const activeStep = Math.min(stepIndex, Math.max(0, steps.length - 1));
-  const highlightPartIds = tab === 'steps' ? (steps[activeStep]?.highlightPartIds ?? []) : [];
-
-  const setParam = (id: string, value: number) =>
-    setState((s) => ({ ...s, values: { ...s.values, [id]: value } }));
-
-  const selectModel = (id: string) => {
-    const m = MODELS.find((x) => x.id === id);
-    if (!m) return;
-    setState({ model: m, values: defaultValues(m) });
-    setStepIndex(0);
-  };
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied('ok');
-    } catch {
-      setCopied('fail');
+  const navigate = (to: Route, e?: MouseEvent<HTMLAnchorElement>) => {
+    if (e) {
+      if (!isPlainClick(e)) return;
+      e.preventDefault();
     }
+    const state: HistoryState = { fromCatalog: route.view === 'catalog' };
+    window.history.pushState(state, '', routeHref(to, window.location.pathname));
+    setNav((n) => ({ route: to, visit: n.visit + 1 }));
+    window.scrollTo(0, 0);
   };
 
-  const tabs: { id: TabId; label: string; count?: number }[] = [
-    { id: 'steps', label: 'Vaiheet', count: steps.length },
-    { id: 'shopping', label: 'Ostoslista', count: shopping.lines.length },
-    { id: 'cuts', label: 'Sahauslista', count: plan.boards.length },
-    { id: 'tools', label: 'Ruuvit ja työkalut' },
-  ];
+  const catalogRoute: Route = { view: 'catalog', category: null };
+  const catalogHref = routeHref(catalogRoute, window.location.pathname);
 
-  const { width, height, depth } = result.overall;
+  const goCatalog = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (route.view === 'catalog') {
+      if (isPlainClick(e)) {
+        e.preventDefault();
+        setFilter(null);
+      }
+      return;
+    }
+    // Katalogista tultaessa palataan historiassa, jolloin suodatin ja vierityskohta säilyvät.
+    if (isPlainClick(e) && (window.history.state as HistoryState | null)?.fromCatalog) {
+      e.preventDefault();
+      window.history.back();
+      return;
+    }
+    navigate(catalogRoute, e);
+  };
+
+  const setFilter = (category: Category | null) => {
+    const to: Route = { view: 'catalog', category };
+    window.history.replaceState(window.history.state, '', routeHref(to, window.location.pathname));
+    setNav((n) => ({ ...n, route: to }));
+  };
+
+  if (route.view === 'plan') {
+    return (
+      <PlanPage
+        key={visit}
+        model={route.model}
+        initialValues={route.values}
+        catalogHref={catalogHref}
+        onCatalog={goCatalog}
+      />
+    );
+  }
 
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            ⊓
-          </span>
-          <span className="brand-name">RakennusApp</span>
-        </div>
-        <label className="model-select">
-          <span className="visually-hidden">Rakennusohje</span>
-          <select value={model.id} onChange={(e) => selectModel(e.target.value)}>
-            {MODELS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" className="btn btn-primary copy-btn" onClick={copyLink}>
-          {copied === 'ok' ? '✓ Linkki kopioitu' : copied === 'fail' ? 'Kopiointi epäonnistui' : '🔗 Kopioi linkki'}
-        </button>
-      </header>
-
-      <section className="intro">
-        <div>
-          <h1>{model.name}</h1>
-          <p className="lead">{model.description}</p>
-        </div>
-        <dl className="facts">
-          <div>
-            <dt>Vaikeustaso</dt>
-            <dd>
-              <span className={`difficulty d${model.difficulty}`} aria-label={`${model.difficulty}/3`}>
-                {[1, 2, 3].map((n) => (
-                  <i key={n} className={n <= model.difficulty ? 'on' : undefined} />
-                ))}
-              </span>
-              {DIFFICULTY_LABEL[model.difficulty]}
-            </dd>
-          </div>
-          <div>
-            <dt>Ulkomitat (P × L × K)</dt>
-            <dd>
-              {width} × {depth} × {height} mm
-            </dd>
-          </div>
-          <div>
-            <dt>Hinta-arvio</dt>
-            <dd>{shopping.lines.length > 0 ? formatEur(shopping.total) : '—'}</dd>
-          </div>
-        </dl>
-      </section>
-
-      <div className="workspace">
-        <aside className="sidebar">
-          <ParamPanel
-            params={model.params}
-            values={values}
-            onChange={setParam}
-            onReset={() => setState({ model, values: defaultValues(model) })}
-          />
-        </aside>
-        <section className="viewer-wrap" aria-label="3D-esikatselu">
-          <Viewer3D result={result} highlightPartIds={highlightPartIds} />
-          {tab === 'steps' && steps[activeStep] && (
-            <div className="viewer-caption">
-              Vaihe {activeStep + 1}: {steps[activeStep].title}
-            </div>
-          )}
-        </section>
-      </div>
-
-      <section className="panel details">
-        <div className="tabs" role="tablist" aria-label="Ohjeen osiot">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              id={`tab-${t.id}`}
-              aria-selected={tab === t.id}
-              aria-controls={`tabpanel-${t.id}`}
-              className={tab === t.id ? 'tab active' : 'tab'}
-              onClick={() => setTab(t.id)}
-            >
-              {t.label}
-              {t.count !== undefined && t.count > 0 && <span className="tab-count">{t.count}</span>}
-            </button>
-          ))}
-        </div>
-        <div className="tab-panel" role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
-          {tab === 'shopping' && <ShoppingListPanel list={shopping} />}
-          {tab === 'cuts' && <CutListPanel plan={plan} parts={result.parts} />}
-          {tab === 'tools' && <FastenersToolsPanel fasteners={result.fasteners} toolIds={result.toolIds} />}
-          {tab === 'steps' && (
-            <StepsPanel
-              steps={steps}
-              active={activeStep}
-              onSelect={(i) => setStepIndex(Math.max(0, Math.min(steps.length - 1, i)))}
-            />
-          )}
-        </div>
-      </section>
-
+      <TopBar catalogHref={catalogHref} onCatalog={goCatalog} catalogActive />
+      <CatalogPage category={route.category} onFilter={setFilter} onNavigate={navigate} />
       <footer className="footer">
-        Mitat millimetreinä. Hinnat ja määrät ovat arvioita — mittaa kahdesti, sahaa kerran.
+        Kaikki ohjeet ovat ilmaisia. Mitat millimetreinä — mittaa kahdesti, sahaa kerran.
       </footer>
     </div>
   );
