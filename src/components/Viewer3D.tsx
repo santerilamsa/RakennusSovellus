@@ -210,6 +210,8 @@ export function Viewer3D({
     rec.onstop = () => {
       stream.getTracks().forEach((tr) => tr.stop());
       recorderRef.current = null;
+      // Näkymä poistui kesken tallennuksen: hylkää keskeneräinen video, älä lataa sitä.
+      if (unmounted.current) return;
       setRecording(false);
       if (chunks.length === 0) return;
       const type = rec.mimeType || mimeType || 'video/webm';
@@ -231,8 +233,16 @@ export function Viewer3D({
     rec.start(250);
   };
 
-  // Tallennus pysähtyy, jos näkymä poistuu kesken.
-  useEffect(() => () => recorderRef.current?.stop(), []);
+  // Tallennus pysähtyy (ja video hylätään), jos näkymä poistuu kesken.
+  const unmounted = useRef(false);
+  useEffect(() => {
+    unmounted.current = false;
+    return () => {
+      unmounted.current = true;
+      const rec = recorderRef.current;
+      if (rec && rec.state !== 'inactive') rec.stop();
+    };
+  }, []);
 
   // Ohjattu tila: toista annettu väli aina, kun se vaihtuu.
   const segStart = segment?.start;

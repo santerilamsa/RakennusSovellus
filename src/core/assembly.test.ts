@@ -89,6 +89,16 @@ describe('buildAssemblyPlan', () => {
     expect(p.stages[0].highlightPartIds).toEqual(['a']);
   });
 
+  it('tasatilanteessa saman osan kappaleet pysyvät yhdessä kuvassa', () => {
+    // Molempien osien alin kappale on lattialla, kappaleet lomittain korkeussuunnassa.
+    const r = result([part('a', [100, 10, 300]), part('b', [200, 10, 400])], [step('s', ['a', 'b'])]);
+    const frames = stageFrames(buildAssemblyPlan(r), 0);
+    expect(frames.map((f) => [f.partId, f.count])).toEqual([
+      ['a', 3],
+      ['b', 3],
+    ]);
+  });
+
   it('toimii ilman vaiheita', () => {
     const p = buildAssemblyPlan(result([part('a', [10, 30])], []));
     expect(p.stages).toHaveLength(1);

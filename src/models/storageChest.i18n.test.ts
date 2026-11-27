@@ -100,6 +100,9 @@ describe('säilytysarkku molemmilla kielillä', () => {
       buildShoppingList(optimizeCuts(r.parts), r.fasteners, getI18n(lang).shoppingLabels).lines;
     const hinge = labels('fi').find((l) => l.itemId === 'hinge-60')!;
     expect(hinge.quantity).toBe(1); // 2 saranaa = 1 pakkaus
+    // Pakkauskoko vain kerran nimessä.
+    expect(hinge.label).toBe('Sarana 60 mm (2 kpl)');
+    expect(labels('en').find((l) => l.itemId === 'hinge-60')!.label).toBe('Butt hinge 60 mm (pack of 2)');
     expect(labels('fi').some((l) => l.label.startsWith('Kannen tukivarsi'))).toBe(true);
     expect(labels('en').some((l) => l.label.startsWith('Lid stay'))).toBe(true);
     expect(labels('en').some((l) => l.label.startsWith('Butt hinge 60 mm'))).toBe(true);
