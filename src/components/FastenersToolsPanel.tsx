@@ -1,6 +1,6 @@
-import { fastenerById, toolById } from '../core/materials';
+import { toolById } from '../core/materials';
 import type { FastenerUse } from '../core/types';
-import { formatNum } from './format';
+import { useT } from '../i18n';
 
 interface Props {
   fasteners: FastenerUse[];
@@ -8,6 +8,7 @@ interface Props {
 }
 
 export function FastenersToolsPanel({ fasteners, toolIds }: Props) {
+  const { m, pcs, fastenerName, toolName } = useT();
   const tools = toolIds.map((id) => ({ id, tool: toolById(id) }));
   const required = tools.filter((t) => !t.tool?.optional);
   const optional = tools.filter((t) => t.tool?.optional);
@@ -15,16 +16,16 @@ export function FastenersToolsPanel({ fasteners, toolIds }: Props) {
   return (
     <div className="two-col">
       <div>
-        <h3 className="sub-title">Ruuvit ja kiinnikkeet</h3>
+        <h3 className="sub-title">{m.tools.fastenersTitle}</h3>
         {fasteners.length === 0 ? (
-          <p className="empty">Ei kiinnikkeitä vielä.</p>
+          <p className="empty">{m.tools.noFasteners}</p>
         ) : (
           <ul className="item-list">
             {fasteners.map((f, i) => (
               <li key={`${f.fastenerId}-${i}`}>
-                <span className="item-qty">{formatNum(f.quantity)} kpl</span>
+                <span className="item-qty">{pcs(f.quantity)}</span>
                 <span>
-                  {fastenerById(f.fastenerId)?.name ?? f.fastenerId}
+                  {fastenerName(f.fastenerId)}
                   {f.note && <span className="item-note"> — {f.note}</span>}
                 </span>
               </li>
@@ -33,9 +34,9 @@ export function FastenersToolsPanel({ fasteners, toolIds }: Props) {
         )}
       </div>
       <div>
-        <h3 className="sub-title">Työkalut</h3>
+        <h3 className="sub-title">{m.tools.toolsTitle}</h3>
         {tools.length === 0 ? (
-          <p className="empty">Ei työkaluja vielä.</p>
+          <p className="empty">{m.tools.noTools}</p>
         ) : (
           <ul className="item-list tools">
             {[...required, ...optional].map(({ id, tool }) => (
@@ -44,8 +45,8 @@ export function FastenersToolsPanel({ fasteners, toolIds }: Props) {
                   {tool?.optional ? '○' : '●'}
                 </span>
                 <span>
-                  {tool?.name ?? id}
-                  {tool?.optional && <span className="badge">valinnainen</span>}
+                  {toolName(id)}
+                  {tool?.optional && <span className="badge">{m.tools.optional}</span>}
                 </span>
               </li>
             ))}

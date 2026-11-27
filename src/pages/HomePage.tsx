@@ -1,28 +1,32 @@
 import type { JSX } from 'react';
-import type { Box, Difficulty, ParamValues, ProjectModel } from '../core/types';
+import type { Box, Category, ParamValues, ProjectModel } from '../core/types';
+import { getI18n, type I18n, type Lang } from '../i18n';
 import { HammerIcon } from '../components/HammerIcon';
 import './HomePage.css';
 
 export interface HomePageProps {
+  /** Käyttöliittymän kieli (oletus suomi). Etusivu ei käytä hookeja, joten kieli tulee propsina. */
+  lang?: Lang;
   models: ProjectModel[];
   onOpenCatalog: (category?: string) => void;
   onOpenModel: (modelId: string) => void;
 }
 
-const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Helppo', 2: 'Keskitaso', 3: 'Vaativa' };
-
-/** Kategoriatunnukset ovat pieniä kirjaimia ilman ääkkösiä (käytetään reitityksessä). */
+/** Kategoriatunnukset ovat pieniä kirjaimia ilman ääkkösiä (käytetään reitityksessä). Nimet: i18n. */
 const HOME_CATEGORIES = [
-  { id: 'tyopaja', label: 'Työpaja', hint: 'Työpöydät, pukit, telineet' },
-  { id: 'sailytys', label: 'Säilytys', hint: 'Hyllyt, laatikot, kaapit' },
-  { id: 'piha', label: 'Piha', hint: 'Penkit, pöydät, katokset' },
-  { id: 'puutarha', label: 'Puutarha', hint: 'Kasvulaatikot, kompostit' },
-  { id: 'lapset', label: 'Lapset', hint: 'Majat, hiekkalaatikot' },
-] as const;
+  { id: 'tyopaja', cat: 'workshop' },
+  { id: 'sailytys', cat: 'storage' },
+  { id: 'piha', cat: 'outdoor' },
+  { id: 'puutarha', cat: 'garden' },
+  { id: 'lapset', cat: 'kids' },
+] as const satisfies readonly { id: string; cat: Category }[];
 
 const FEATURED_COUNT = 3;
 
-export function HomePage({ models, onOpenCatalog, onOpenModel }: HomePageProps): JSX.Element {
+export function HomePage({ lang = 'fi', models, onOpenCatalog, onOpenModel }: HomePageProps): JSX.Element {
+  const i18n = getI18n(lang);
+  const { m, t } = i18n;
+  const h = m.home;
   const featured = models.slice(0, FEATURED_COUNT);
   const first = models[0];
 
@@ -31,88 +35,68 @@ export function HomePage({ models, onOpenCatalog, onOpenModel }: HomePageProps):
       {/* ---- Hero ---- */}
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-text">
-          <p className="home-kicker">Parametriset rakennusohjeet</p>
+          <p className="home-kicker">{h.kicker}</p>
           <h1 id="home-title" className="home-title">
-            Rakenna omilla <span>mitoillasi.</span>
+            {h.titleA}
+            <span>{h.titleB}</span>
           </h1>
-          <p className="home-lead">
-            Valitse ohje, syötä mitat juuri sinun tilaasi ja saat saman tien sahauslistan, ostoslistan,
-            ruuvit ja vaiheittaiset työohjeet. Ruutupaperi ja laskin saavat jäädä laatikkoon.
-          </p>
+          <p className="home-lead">{h.lead}</p>
           <div className="home-actions">
             <button type="button" className="home-btn home-btn-primary" onClick={() => onOpenCatalog()}>
-              Selaa rakennusohjeita
+              {h.browse}
               <Arrow />
             </button>
             {first && (
               <button type="button" className="home-btn home-btn-ghost" onClick={() => onOpenModel(first.id)}>
-                Kokeile heti: {first.name}
+                {t(h.tryNow, { name: first.name })}
               </button>
             )}
           </div>
-          <ul className="home-badges" aria-label="Lyhyesti">
-            <li>Millimetrin tarkat mitat</li>
-            <li>Suomalaiset myyntipituudet</li>
-            <li>Ilmainen, ei rekisteröitymistä</li>
+          <ul className="home-badges" aria-label={h.badgesLabel}>
+            {h.badges.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
           </ul>
         </div>
-        <HeroBlueprint />
+        <HeroBlueprint caption={h.blueprintCaption} />
       </section>
 
       {/* ---- Näin se toimii ---- */}
       <section className="home-section" aria-labelledby="home-how">
-        <SectionHead id="home-how" eyebrow="Kolme askelta" title="Näin se toimii" />
+        <SectionHead id="home-how" eyebrow={h.howEyebrow} title={h.howTitle} />
         <ol className="home-steps">
-          <li className="home-step">
-            <StepIcon kind="pick" />
-            <h3>Valitse ohje</h3>
-            <p>Selaa ohjeita kategorioittain ja valitse rakennelma, jonka haluat tehdä.</p>
-          </li>
-          <li className="home-step">
-            <StepIcon kind="measure" />
-            <h3>Säädä mitat</h3>
-            <p>Muuta pituutta, leveyttä ja korkeutta. Rakenne mitoittuu uudelleen samalla hetkellä.</p>
-          </li>
-          <li className="home-step">
-            <StepIcon kind="list" />
-            <h3>Rakenna listojen mukaan</h3>
-            <p>Saat sahauslistan, ostoslistan, ruuvit, työkalut ja vaiheet valmiina työmaalle.</p>
-          </li>
+          {(['pick', 'measure', 'list'] as const).map((kind) => (
+            <li key={kind} className="home-step">
+              <StepIcon kind={kind} />
+              <h3>{h.steps[kind].title}</h3>
+              <p>{h.steps[kind].text}</p>
+            </li>
+          ))}
         </ol>
       </section>
 
       {/* ---- Mitä saat ---- */}
       <section className="home-section" aria-labelledby="home-features">
-        <SectionHead id="home-features" eyebrow="Jokaisesta ohjeesta" title="Mitä saat" />
+        <SectionHead id="home-features" eyebrow={h.featuresEyebrow} title={h.featuresTitle} />
         <ul className="home-features">
-          <Feature icon="saw" title="Sahausoptimointi">
-            Osat sijoitellaan suomalaisiin myyntipituuksiin (3,0–6,0 m) niin, että hukka jää pieneksi.
-            Terän leveyskin on laskettu mukaan.
-          </Feature>
-          <Feature icon="euro" title="Hinta-arvio">
-            Ostoslista hintoineen: puutavara, ruuvit ja pakkauskoot. Tiedät budjetin ennen rautakauppaa.
-          </Feature>
-          <Feature icon="cube" title="3D-esikatselu">
-            Pyöritä valmista rakennelmaa joka suunnasta. Vaiheohjeessa korostuvat juuri ne osat, joita
-            työstät.
-          </Feature>
-          <Feature icon="link" title="Jaettava linkki">
-            Mitat tallentuvat osoitteeseen. Lähetä linkki kaverille tai avaa se puhelimella suoraan
-            työmaalla.
-          </Feature>
+          {(['saw', 'euro', 'cube', 'link'] as const).map((icon) => (
+            <Feature key={icon} icon={icon} title={h.features[icon].title}>
+              {h.features[icon].text}
+            </Feature>
+          ))}
         </ul>
       </section>
 
       {/* ---- Kategoriat ---- */}
       <section className="home-section" aria-labelledby="home-cats">
-        <SectionHead id="home-cats" eyebrow="Pikavalinnat" title="Mitä olet rakentamassa?" />
+        <SectionHead id="home-cats" eyebrow={h.catsEyebrow} title={h.catsTitle} />
         <ul className="home-cats">
           {HOME_CATEGORIES.map((c) => (
             <li key={c.id}>
               <button type="button" className="home-cat" onClick={() => onOpenCatalog(c.id)}>
                 <CategoryIcon id={c.id} />
-                <span className="home-cat-label">{c.label}</span>
-                <span className="home-cat-hint">{c.hint}</span>
+                <span className="home-cat-label">{m.categories[c.cat].label}</span>
+                <span className="home-cat-hint">{m.categories[c.cat].hint}</span>
               </button>
             </li>
           ))}
@@ -122,21 +106,21 @@ export function HomePage({ models, onOpenCatalog, onOpenModel }: HomePageProps):
       {/* ---- Esittelyssä ---- */}
       <section className="home-section" aria-labelledby="home-featured">
         <div className="home-featured-head">
-          <SectionHead id="home-featured" eyebrow="Esittelyssä" title="Aloita näistä" />
+          <SectionHead id="home-featured" eyebrow={h.featuredEyebrow} title={h.featuredTitle} />
           <button type="button" className="home-link" onClick={() => onOpenCatalog()}>
-            Kaikki ohjeet <Arrow />
+            {h.allPlans} <Arrow />
           </button>
         </div>
         {featured.length > 0 ? (
           <ul className="home-models">
             {featured.map((m) => (
               <li key={m.id}>
-                <ModelCard model={m} onOpen={() => onOpenModel(m.id)} />
+                <ModelCard model={m} i18n={i18n} onOpen={() => onOpenModel(m.id)} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="home-empty">Ohjeita lisätään pian. Tervetuloa takaisin!</p>
+          <p className="home-empty">{h.empty}</p>
         )}
       </section>
 
@@ -148,22 +132,20 @@ export function HomePage({ models, onOpenCatalog, onOpenModel }: HomePageProps):
           </span>
           <div>
             <strong>RakennusApp</strong>
-            <p>Parametriset rakennusohjeet kotipuusepälle.</p>
+            <p>{h.footerTagline}</p>
           </div>
         </div>
-        <nav className="home-footer-nav" aria-label="Alatunniste">
+        <nav className="home-footer-nav" aria-label={h.footerNav}>
           <button type="button" className="home-footer-link" onClick={() => onOpenCatalog()}>
-            Kaikki ohjeet
+            {h.allPlans}
           </button>
           {HOME_CATEGORIES.slice(0, 3).map((c) => (
             <button key={c.id} type="button" className="home-footer-link" onClick={() => onOpenCatalog(c.id)}>
-              {c.label}
+              {m.categories[c.cat].label}
             </button>
           ))}
         </nav>
-        <p className="home-footer-note">
-          Hinnat ovat suuntaa antavia arvioita. Tarkista mitat ja paikalliset määräykset ennen sahaamista.
-        </p>
+        <p className="home-footer-note">{h.footerNote}</p>
       </footer>
     </div>
   );
@@ -190,7 +172,7 @@ function Arrow() {
   );
 }
 
-function Feature({ icon, title, children }: { icon: FeatureIconKind; title: string; children: string[] | string }) {
+function Feature({ icon, title, children }: { icon: FeatureIconKind; title: string; children: string }) {
   return (
     <li className="home-feature">
       <FeatureIcon kind={icon} />
@@ -202,13 +184,14 @@ function Feature({ icon, title, children }: { icon: FeatureIconKind; title: stri
   );
 }
 
-function ModelCard({ model, onOpen }: { model: ProjectModel; onOpen: () => void }) {
+function ModelCard({ model, i18n, onOpen }: { model: ProjectModel; i18n: I18n; onOpen: () => void }) {
+  const { m, t, fmt } = i18n;
   const mmParams = model.params.filter((p) => p.unit === 'mm').slice(0, 3);
   const titleId = `home-model-${model.id}`;
   return (
     <article className="home-model" aria-labelledby={titleId}>
       <div className="home-model-visual">
-        <IsoDrawing model={model} />
+        <IsoDrawing model={model} i18n={i18n} />
       </div>
       <div className="home-model-body">
         <div className="home-model-meta">
@@ -218,33 +201,31 @@ function ModelCard({ model, onOpen }: { model: ProjectModel; onOpen: () => void 
                 <i key={n} className={n <= model.difficulty ? 'on' : undefined} />
               ))}
             </span>
-            {DIFFICULTY_LABEL[model.difficulty]}
+            {m.difficulty[model.difficulty]}
           </span>
-          <span className="home-model-count">{model.params.length} säädettävää</span>
+          <span className="home-model-count">{t(m.home.adjustableCount, { n: model.params.length })}</span>
         </div>
         <h3 id={titleId}>{model.name}</h3>
         <p className="home-model-desc">{model.description}</p>
         {mmParams.length > 0 && (
-          <ul className="home-model-params" aria-label="Säädettävät mitat">
+          <ul className="home-model-params" aria-label={m.home.adjustableDims}>
             {mmParams.map((p) => (
               <li key={p.id}>
                 <span>{p.label}</span>
                 <b>
-                  {fmt(p.min)}–{fmt(p.max)} mm
+                  {fmt.num(p.min)}–{fmt.mm(p.max)}
                 </b>
               </li>
             ))}
           </ul>
         )}
         <button type="button" className="home-model-open" onClick={onOpen}>
-          Avaa ohje <Arrow />
+          {m.home.open} <Arrow />
         </button>
       </div>
     </article>
   );
 }
-
-const fmt = (n: number) => n.toLocaleString('fi-FI');
 
 // ---------------------------------------------------------------------------
 // Isometrinen viivapiirros mallin osista (SVG, ei WebGL:ää)
@@ -340,7 +321,7 @@ function buildDrawing(model: ProjectModel): Drawing | null {
   }
 }
 
-function IsoDrawing({ model }: { model: ProjectModel }) {
+function IsoDrawing({ model, i18n: { m, t, fmt } }: { model: ProjectModel; i18n: I18n }) {
   const drawing = buildDrawing(model);
   if (!drawing) {
     return (
@@ -352,13 +333,13 @@ function IsoDrawing({ model }: { model: ProjectModel }) {
   const { width, height, depth } = drawing.overall;
   return (
     <figure className="home-iso-wrap">
-      <svg className="home-iso" viewBox={drawing.viewBox} role="img" aria-label={`Piirros: ${model.name}`}>
+      <svg className="home-iso" viewBox={drawing.viewBox} role="img" aria-label={t(m.home.drawingLabel, { name: model.name })}>
         {drawing.faces.map((f, i) => (
           <path key={i} d={f.d} className={`home-iso-${f.cls}`} vectorEffect="non-scaling-stroke" />
         ))}
       </svg>
       <figcaption className="home-iso-dims">
-        {fmt(width)} × {fmt(depth)} × {fmt(height)} mm
+        {fmt.num(width)} × {fmt.num(depth)} × {fmt.mm(height)}
       </figcaption>
     </figure>
   );
@@ -368,7 +349,7 @@ function IsoDrawing({ model }: { model: ProjectModel }) {
 // Kuvitukset ja ikonit
 // ---------------------------------------------------------------------------
 
-function HeroBlueprint() {
+function HeroBlueprint({ caption }: { caption: string }) {
   return (
     <div className="home-blueprint" aria-hidden="true">
       <svg viewBox="0 0 420 320">
@@ -418,7 +399,7 @@ function HeroBlueprint() {
         </g>
 
         <text x="30" y="300" className="bp-caption">
-          PUUPÖYTÄ · SIVUKUVA · MITAT MM
+          {caption}
         </text>
       </svg>
     </div>

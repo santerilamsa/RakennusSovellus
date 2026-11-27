@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Edges, Grid, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { Box, BuildResult } from '../core/types';
+import { useT, type I18n } from '../i18n';
 import './Viewer3D.css';
 
 interface Props {
@@ -55,18 +56,16 @@ function sceneDims(result: BuildResult): Dims {
   };
 }
 
-function formatMm(mm: number): string {
-  return `${Math.round(mm).toLocaleString('fi-FI')} mm`;
-}
-
 export function Viewer3D({ result, highlightPartIds }: Props) {
   const [showDims, setShowDims] = useState(true);
   const [resetKey, setResetKey] = useState(0);
   const labelRefs = useRef<(HTMLElement | null)[]>([]);
+  const i18n = useT();
+  const { m, t, fmt } = i18n;
 
   const hasGeometry = result.parts.some((p) => p.placements.length > 0);
   const dims = sceneDims(result);
-  const specs = dimensionSpecs(dims);
+  const specs = dimensionSpecs(dims, i18n);
 
   const highlight = useMemo(() => {
     const ids = new Set(highlightPartIds ?? []);
@@ -76,7 +75,7 @@ export function Viewer3D({ result, highlightPartIds }: Props) {
 
   if (!hasGeometry) {
     return (
-      <div className="viewer3d viewer3d--empty" role="img" aria-label="Ei esikatseltavia osia">
+      <div className="viewer3d viewer3d--empty" role="img" aria-label={m.viewer.emptyLabel}>
         <div className="viewer3d__empty">
           <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
             <path
@@ -87,15 +86,16 @@ export function Viewer3D({ result, highlightPartIds }: Props) {
               strokeLinejoin="round"
             />
           </svg>
-          <p className="viewer3d__empty-title">Ei esikatseltavaa</p>
-          <p className="viewer3d__empty-text">Osia ei ole vielä — säädä mittoja tai valitse rakennusohje.</p>
+          <p className="viewer3d__empty-title">{m.viewer.emptyTitle}</p>
+          <p className="viewer3d__empty-text">{m.viewer.emptyText}</p>
         </div>
       </div>
     );
   }
 
   const { width, height, depth } = result.overall;
-  const ariaLabel = `3D-esikatselu, ulkomitat ${formatMm(width)} × ${formatMm(depth)} × ${formatMm(height)}`;
+  const mm = (v: number) => fmt.mm(Math.round(v));
+  const ariaLabel = t(m.viewer.aria, { w: mm(width), d: mm(depth), h: mm(height) });
 
   return (
     <div className="viewer3d" role="img" aria-label={ariaLabel}>
@@ -134,7 +134,7 @@ export function Viewer3D({ result, highlightPartIds }: Props) {
         <div className="viewer3d__labels" aria-hidden="true">
           {specs.map((s, i) => (
             <span
-              key={s.name}
+              key={s.id}
               ref={(el) => {
                 labelRefs.current[i] = el;
               }}
@@ -153,13 +153,13 @@ export function Viewer3D({ result, highlightPartIds }: Props) {
           aria-pressed={showDims}
           onClick={() => setShowDims((v) => !v)}
         >
-          Mitat
+          {m.viewer.dims}
         </button>
         <button type="button" className="viewer3d__btn" onClick={() => setResetKey((k) => k + 1)}>
-          Keskitä
+          {m.viewer.center}
         </button>
       </div>
-      <p className="viewer3d__hint">Pyöritä vetämällä · zoomaa nipistämällä tai rullalla</p>
+      <p className="viewer3d__hint">{m.viewer.hint}</p>
     </div>
   );
 }
@@ -272,6 +272,7 @@ function Floor({ dims }: { dims: Dims }) {
 type V3 = [number, number, number];
 
 interface DimSpec {
+  id: 'w' | 'd' | 'h';
   name: string;
   text: string;
   a: V3;
@@ -280,7 +281,7 @@ interface DimSpec {
   mid: V3;
 }
 
-function dimensionSpecs(dims: Dims): DimSpec[] {
+function dimensionSpecs(dims: Dims, { m, fmt }: I18n): DimSpec[] {
   const { w, h, d } = dims;
   const size = Math.max(w, h, d);
   const off = size * 0.08; // etäisyys kappaleesta
@@ -290,31 +291,32 @@ function dimensionSpecs(dims: Dims): DimSpec[] {
   const xD = w / 2 + off; // syvyys oikean reunan vieressä lattialla
   const xH = -w / 2 - off * 0.7; // korkeus vasemmassa etukulmassa
   const zH = d / 2 + off * 0.7;
-  const spec = (name: string, lenM: number, a: V3, b: V3, tick: V3): DimSpec => ({
+  const spec = (id: DimSpec['id'], name: string, lenM: number, a: V3, b: V3, tick: V3): DimSpec => ({
+    id,
     name,
-    text: formatMm(lenM / MM),
+    text: fmt.mm(Math.round(lenM / MM)),
     a,
     b,
     tick,
     mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2],
   });
   return [
-    spec('Leveys', w, [-w / 2, y0, zW], [w / 2, y0, zW], [0, 0, t]),
-    spec('Syvyys', d, [xD, y0, -d / 2], [xD, y0, d / 2], [t, 0, 0]),
-    spec('Korkeus', h, [xH, 0, zH], [xH, h, zH], [t, 0, 0]),
+    spec('w', m.viewer.width, w, [-w / 2, y0, zW], [w / 2, y0, zW], [0, 0, t]),
+    spec('d', m.viewer.depth, d, [xD, y0, -d / 2], [xD, y0, d / 2], [t, 0, 0]),
+    spec('h', m.viewer.height, h, [xH, 0, zH], [xH, h, zH], [t, 0, 0]),
   ];
 }
 
 function DimensionLines({ specs }: { specs: DimSpec[] }) {
   return (
     <group>
-      {specs.map(({ name, a, b, tick }) => {
+      {specs.map(({ id, a, b, tick }) => {
         const ticks = [a, b].map((p): V3[] => [
           [p[0] - tick[0], p[1] - tick[1], p[2] - tick[2]],
           [p[0] + tick[0], p[1] + tick[1], p[2] + tick[2]],
         ]);
         return (
-          <group key={name}>
+          <group key={id}>
             <Line points={[a, b]} color={DIM_LINE_COLOR} lineWidth={1.2} />
             <Line points={ticks[0]} color={DIM_LINE_COLOR} lineWidth={1.2} />
             <Line points={ticks[1]} color={DIM_LINE_COLOR} lineWidth={1.2} />

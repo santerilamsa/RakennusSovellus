@@ -52,8 +52,8 @@ export type CatalogEntry =
 const MAX_ADJUSTS = 3;
 
 /** "Säädät"-rivin sanat mallin parametreista: enintään kolme, loput "+N". */
-export function adjustLabels(model: ProjectModel): string[] {
-  const labels = model.params.map((p) => p.label.toLocaleLowerCase('fi-FI'));
+export function adjustLabels(model: ProjectModel, locale = 'fi-FI'): string[] {
+  const labels = model.params.map((p) => p.label.toLocaleLowerCase(locale));
   if (labels.length <= MAX_ADJUSTS) return labels;
   return [...labels.slice(0, MAX_ADJUSTS), `+${labels.length - MAX_ADJUSTS}`];
 }
@@ -62,6 +62,7 @@ export function adjustLabels(model: ProjectModel): string[] {
 export function catalogEntries(
   models: ProjectModel[],
   upcoming: UpcomingPlan[] = UPCOMING_PLANS,
+  locale = 'fi-FI',
 ): CatalogEntry[] {
   return [
     ...models.map(
@@ -70,7 +71,7 @@ export function catalogEntries(
         id: m.id,
         name: m.name,
         category: m.category,
-        adjusts: adjustLabels(m),
+        adjusts: adjustLabels(m, locale),
         model: m,
       }),
     ),

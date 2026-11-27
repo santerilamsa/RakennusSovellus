@@ -5,10 +5,13 @@ import {
   categoryInfo,
   catalogEntries,
   filterEntries,
+  UPCOMING_PLANS,
   type CatalogEntry,
 } from '../catalog';
 import type { Category } from '../core/types';
-import { defaultValues, MODELS } from '../models';
+import { LOCALES } from '../i18n/lang';
+import { useT, type Messages } from '../i18n';
+import { defaultValues, modelsFor } from '../models';
 import { routeHref, type Route } from '../route';
 import type { NavigateFn } from './TopBar';
 import { ModelThumbnail, PlanIcon } from './ModelThumbnail';
@@ -22,25 +25,27 @@ interface Props {
 }
 
 export function CatalogPage({ category, onFilter, onNavigate, base }: Props) {
-  const entries = useMemo(() => catalogEntries(MODELS), []);
+  const { lang, m } = useT();
+  const entries = useMemo(() => {
+    const upcoming = UPCOMING_PLANS.map((u) => ({ ...u, ...upcomingText(m, u.id) }));
+    return catalogEntries(modelsFor(lang), upcoming, LOCALES[lang]);
+  }, [lang, m]);
   const counts = useMemo(() => categoryCounts(entries), [entries]);
   const visible = filterEntries(entries, category);
 
   const pills: { id: Category | null; label: string; color: string; count: number }[] = [
-    { id: null, label: 'Kaikki', color: 'var(--steel-800)', count: counts.all },
-    ...CATEGORIES.map((c) => ({ id: c.id, label: c.label, color: c.color, count: counts[c.id] })),
+    { id: null, label: m.catalog.all, color: 'var(--steel-800)', count: counts.all },
+    ...CATEGORIES.map((c) => ({ id: c.id, label: m.categories[c.id].label, color: c.color, count: counts[c.id] })),
   ];
 
   return (
     <main className="catalog">
       <header className="catalog-hero">
-        <h1>Kaikki rakennusohjeet.</h1>
-        <p className="lead">
-          Valitse mitat, ja jokainen ohje laskee sahaus- ja ostoslistan juuri niiden mukaan.
-        </p>
+        <h1>{m.catalog.title}</h1>
+        <p className="lead">{m.catalog.lead}</p>
       </header>
 
-      <div className="cat-filter" role="group" aria-label="Suodata kategorian mukaan">
+      <div className="cat-filter" role="group" aria-label={m.catalog.filterLabel}>
         {pills.map((p) => (
           <button
             key={p.id ?? 'all'}
@@ -57,7 +62,7 @@ export function CatalogPage({ category, onFilter, onNavigate, base }: Props) {
       </div>
 
       {visible.length === 0 ? (
-        <p className="empty">Tässä kategoriassa ei ole vielä ohjeita.</p>
+        <p className="empty">{m.catalog.empty}</p>
       ) : (
         <ul className="plan-grid">
           {visible.map((e) => (
@@ -80,6 +85,7 @@ function PlanCard({
   onNavigate: NavigateFn;
   base: string;
 }) {
+  const { m } = useT();
   const cat = categoryInfo(entry.category);
   const style = { '--cat': cat.color } as CSSProperties;
 
@@ -91,11 +97,11 @@ function PlanCard({
       <div className="plan-info">
         <h2 className="plan-name">{entry.name}</h2>
         <div className="plan-tags">
-          <span className="cat-tag">{cat.label}</span>
-          <span className="plan-tag">{entry.kind === 'model' ? 'Omat mitat' : 'Tulossa'}</span>
+          <span className="cat-tag">{m.categories[cat.id].label}</span>
+          <span className="plan-tag">{entry.kind === 'model' ? m.catalog.customSize : m.catalog.upcoming}</span>
         </div>
         <p className="plan-adjusts">
-          <span className="plan-adjusts-label">Säädät</span> {entry.adjusts.join(' · ')}
+          <span className="plan-adjusts-label">{m.catalog.adjusts}</span> {entry.adjusts.join(' · ')}
         </p>
       </div>
     </>
@@ -120,4 +126,9 @@ function PlanCard({
       {body}
     </a>
   );
+}
+
+/** Tulossa-kortin nimi ja säädöt valitulla kielellä (tuntematon id: catalog.ts:n suomenkieliset). */
+function upcomingText(m: Messages, id: string): { name: string; adjusts: string[] } | undefined {
+  return (m.upcoming as Record<string, { name: string; adjusts: string[] }>)[id];
 }

@@ -154,6 +154,45 @@ select {
   order: 2;
   margin-left: auto;
   display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Kielivalitsin FI | EN */
+.lang-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--steel-600);
+  border-radius: 7px;
+}
+
+.lang-btn {
+  min-width: 34px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--steel-400);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.lang-btn:hover {
+  color: #fff;
+}
+
+.lang-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--steel-900);
+}
+
+.lang-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .topnav a {
@@ -519,6 +558,14 @@ input[type='range']::-moz-range-thumb {
   color: #fff;
   font-size: 0.85rem;
   pointer-events: none;
+}
+
+/* Kapealla näytöllä vaiheteksti 3D-nappien alle, jotta pidemmät (esim. englanninkieliset) napit mahtuvat. */
+@media (max-width: 560px) {
+  .viewer-caption {
+    top: 56px;
+    max-width: calc(100% - 24px);
+  }
 }
 
 /* Viewer3D:n väliaikainen paikkamerkki */
