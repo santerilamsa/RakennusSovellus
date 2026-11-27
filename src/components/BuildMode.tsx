@@ -10,6 +10,7 @@ import {
 import { profileById } from '../core/materials';
 import type { BuildResult, ParamValues, ProjectModel } from '../core/types';
 import { useT } from '../i18n';
+import { splitSentences } from './sentences';
 import { useThumbnail } from './thumbnails';
 import { Viewer3D } from './Viewer3D';
 import './BuildMode.css';
@@ -201,7 +202,11 @@ export function BuildMode({ model, values, result, step, onStepChange, onClose }
           {current && (
             <div className="bm-do">
               <h3>{m.buildMode.do}</h3>
-              <p>{current.text}</p>
+              <ul className="bm-do-list">
+                {splitSentences(current.text).map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
             </div>
           )}
 

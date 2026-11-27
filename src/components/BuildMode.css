@@ -372,9 +372,18 @@
   margin: 0;
 }
 
-.bm-do p {
+.bm-do-list {
   margin: 0;
+  padding-left: 1.2em;
   line-height: 1.55;
+}
+
+.bm-do-list li + li {
+  margin-top: 6px;
+}
+
+.bm-do-list li::marker {
+  color: var(--accent);
 }
 
 .bm-actions {
