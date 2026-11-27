@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { CATEGORIES } from '../catalog';
 import { routeHref, type Route } from '../route';
+import { HammerIcon } from './HammerIcon';
 
 export type NavigateFn = (to: Route, e?: MouseEvent<HTMLAnchorElement>) => void;
 
@@ -32,7 +33,7 @@ export function TopBar({ current, onNavigate, base, children }: Props) {
       <div className="topbar-inner">
         <a className="brand" href={routeHref({ view: 'home' }, base)} onClick={(e) => onNavigate({ view: 'home' }, e)}>
           <span className="brand-mark" aria-hidden="true">
-            ⊓
+            <HammerIcon size={20} />
           </span>
           <span className="brand-name">RakennusApp</span>
         </a>

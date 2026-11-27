@@ -1,5 +1,6 @@
 import type { JSX } from 'react';
 import type { Box, Difficulty, ParamValues, ProjectModel } from '../core/types';
+import { HammerIcon } from '../components/HammerIcon';
 import './HomePage.css';
 
 export interface HomePageProps {
@@ -143,7 +144,7 @@ export function HomePage({ models, onOpenCatalog, onOpenModel }: HomePageProps):
       <footer className="home-footer">
         <div className="home-footer-brand">
           <span className="home-footer-mark" aria-hidden="true">
-            R
+            <HammerIcon size={22} />
           </span>
           <div>
             <strong>RakennusApp</strong>
