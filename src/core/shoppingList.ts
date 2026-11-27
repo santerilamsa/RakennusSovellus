@@ -8,11 +8,31 @@ export function formatMeters(mm: number): string {
   return `${(mm / 1000).toFixed(1).replace('.', ',')} m`;
 }
 
+/** Ostoslistan rivien nimet. Oletus suomeksi; käyttöliittymä antaa valitun kielen version. */
+export interface ShoppingLabels {
+  /** "48×98 × 3,6 m" */
+  lumber(profileLabel: string, stockLength: number): string;
+  /** Kiinnikkeen nimi (oletus materials.ts:n suomenkielinen nimi). */
+  fastenerName(fastenerId: string, fallback: string): string;
+  /** "Puuruuvi 5×80 (100 kpl)" */
+  pack(name: string, packSize: number): string;
+}
+
+export const FI_SHOPPING_LABELS: ShoppingLabels = {
+  lumber: (profileLabel, stockLength) => `${profileLabel} × ${formatMeters(stockLength)}`,
+  fastenerName: (_id, fallback) => fallback,
+  pack: (name, packSize) => `${name} (${packSize} kpl)`,
+};
+
 /**
  * Kokoaa ostoslistan: ensin sahatavara (profiili + myyntipituus), sitten kiinnikkeet
- * kokonaisina pakkauksina. Rivit ovat siinä järjestyksessä kuin ne esiintyvät syötteessä.
+ * kokonaisina pakkauksina. Nimet tulevat `labels`-parametrista, luvut eivät riipu kielestä. Rivit ovat siinä järjestyksessä kuin ne esiintyvät syötteessä.
  */
-export function buildShoppingList(plan: CutPlan, fasteners: FastenerUse[]): ShoppingList {
+export function buildShoppingList(
+  plan: CutPlan,
+  fasteners: FastenerUse[],
+  labels: ShoppingLabels = FI_SHOPPING_LABELS,
+): ShoppingList {
   const lines: ShoppingLine[] = [];
 
   // Sahatavara
@@ -29,7 +49,7 @@ export function buildShoppingList(plan: CutPlan, fasteners: FastenerUse[]): Shop
     lines.push({
       kind: 'lumber',
       itemId: key,
-      label: `${profile?.label ?? profileId} × ${formatMeters(stockLength)}`,
+      label: labels.lumber(profile?.label ?? profileId, stockLength),
       quantity: count,
       unitPrice,
       total: roundCents(unitPrice * count),
@@ -47,11 +67,11 @@ export function buildShoppingList(plan: CutPlan, fasteners: FastenerUse[]): Shop
     const packSize = f && f.packSize > 0 ? f.packSize : 1;
     const packs = Math.ceil(qty / packSize);
     const unitPrice = f?.packPrice ?? 0;
-    const name = f?.name ?? fastenerId;
+    const name = labels.fastenerName(fastenerId, f?.name ?? fastenerId);
     lines.push({
       kind: 'fastener',
       itemId: fastenerId,
-      label: packSize > 1 ? `${name} (${packSize} kpl)` : name,
+      label: packSize > 1 ? labels.pack(name, packSize) : name,
       quantity: packs,
       unitPrice,
       total: roundCents(unitPrice * packs),

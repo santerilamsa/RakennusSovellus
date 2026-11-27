@@ -1,4 +1,5 @@
 import type { ProjectModel } from '../core/types';
+import { useT } from '../i18n';
 import { defaultValues } from '../models';
 import { useThumbnail } from './thumbnails';
 import './ModelThumbnail.css';
@@ -9,10 +10,11 @@ import './ModelThumbnail.css';
  * Täyttää vanhempansa; anna vanhemmalle koko ja tausta (esim. aspect-ratio: 4 / 3).
  */
 export function ModelThumbnail({ model, alt }: { model: ProjectModel; alt?: string }) {
+  const { m, t } = useT();
   const url = useThumbnail(`${model.id}:default`, () => model.build(defaultValues(model)));
-  if (url) return <img className="model-thumb" src={url} alt={alt ?? `${model.name} oletusmitoilla`} />;
+  if (url) return <img className="model-thumb" src={url} alt={alt ?? t(m.viewer.thumbAlt, { name: model.name })} />;
   if (url === null) return <PlanIcon />;
-  return <span className="model-thumb-loading" role="img" aria-label="Ladataan esikatselua" />;
+  return <span className="model-thumb-loading" role="img" aria-label={m.viewer.thumbLoading} />;
 }
 
 /** Yleinen rakennelmakuvake: varakuva ja tulossa-korttien kuva. */

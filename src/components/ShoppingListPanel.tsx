@@ -1,23 +1,24 @@
 import type { ShoppingList } from '../core/types';
-import { formatEur, formatNum } from './format';
+import { useT } from '../i18n';
 
 export function ShoppingListPanel({ list }: { list: ShoppingList }) {
+  const { m, fmt, pcs } = useT();
   if (list.lines.length === 0) {
-    return <p className="empty">Ostoslista on vielä tyhjä — se täyttyy, kun mallin osat ja sahaussuunnitelma on laskettu.</p>;
+    return <p className="empty">{m.shopping.empty}</p>;
   }
   const groups = [
-    { kind: 'lumber' as const, title: 'Puutavara' },
-    { kind: 'fastener' as const, title: 'Kiinnikkeet ja tarvikkeet' },
+    { kind: 'lumber' as const, title: m.shopping.lumber },
+    { kind: 'fastener' as const, title: m.shopping.fasteners },
   ];
   return (
     <div className="table-wrap">
       <table className="data-table">
         <thead>
           <tr>
-            <th>Tuote</th>
-            <th className="num">Määrä</th>
-            <th className="num">á-hinta</th>
-            <th className="num">Yhteensä</th>
+            <th>{m.shopping.item}</th>
+            <th className="num">{m.shopping.qty}</th>
+            <th className="num">{m.shopping.unitPrice}</th>
+            <th className="num">{m.shopping.total}</th>
           </tr>
         </thead>
         {groups.map((g) => {
@@ -31,9 +32,9 @@ export function ShoppingListPanel({ list }: { list: ShoppingList }) {
               {lines.map((l) => (
                 <tr key={`${l.kind}-${l.itemId}-${l.label}`}>
                   <td>{l.label}</td>
-                  <td className="num">{formatNum(l.quantity)} kpl</td>
-                  <td className="num">{formatEur(l.unitPrice)}</td>
-                  <td className="num">{formatEur(l.total)}</td>
+                  <td className="num">{pcs(l.quantity)}</td>
+                  <td className="num">{fmt.eur(l.unitPrice)}</td>
+                  <td className="num">{fmt.eur(l.total)}</td>
                 </tr>
               ))}
             </tbody>
@@ -41,12 +42,12 @@ export function ShoppingListPanel({ list }: { list: ShoppingList }) {
         })}
         <tfoot>
           <tr>
-            <th colSpan={3}>Yhteensä (arvio)</th>
-            <td className="num total">{formatEur(list.total)}</td>
+            <th colSpan={3}>{m.shopping.grandTotal}</th>
+            <td className="num total">{fmt.eur(list.total)}</td>
           </tr>
         </tfoot>
       </table>
-      <p className="note">Hinnat ovat suuntaa-antavia. Tarkista saatavuus ja hinnat omasta rautakaupastasi.</p>
+      <p className="note">{m.shopping.note}</p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import type { ParamDef, ParamValues } from '../core/types';
 import { clampParam } from '../urlState';
-import { formatNum } from './format';
+import { useT } from '../i18n';
 
 interface Props {
   params: ParamDef[];
@@ -11,18 +11,19 @@ interface Props {
 }
 
 export function ParamPanel({ params, values, onChange, onReset }: Props) {
+  const { m } = useT();
   const isDefault = params.every((p) => values[p.id] === p.default);
   return (
     <section className="panel param-panel" aria-labelledby="param-title">
       <h2 id="param-title" className="panel-title">
-        Mitat
+        {m.params.title}
       </h2>
-      {params.length === 0 && <p className="empty">Tällä mallilla ei ole säädettäviä mittoja.</p>}
+      {params.length === 0 && <p className="empty">{m.params.empty}</p>}
       {params.map((p) => (
         <ParamRow key={p.id} param={p} value={values[p.id] ?? p.default} onChange={onChange} />
       ))}
       <button type="button" className="btn btn-ghost" onClick={onReset} disabled={isDefault}>
-        ↺ Palauta oletukset
+        {m.params.reset}
       </button>
     </section>
   );
@@ -39,6 +40,7 @@ function ParamRow({
 }) {
   // Numerokentän luonnos: annetaan kirjoittaa vapaasti, rajataan vasta kun arvo vahvistetaan.
   const [draft, setDraft] = useState<string | null>(null);
+  const { m, t, fmt } = useT();
   const inputId = `param-${p.id}`;
   const pct = ((value - p.min) / (p.max - p.min || 1)) * 100;
 
@@ -69,12 +71,12 @@ function ParamRow({
               if (e.key === 'Escape') setDraft(null);
             }}
           />
-          <span className="unit">{p.unit}</span>
+          <span className="unit">{m.units[p.unit]}</span>
         </span>
       </div>
       <input
         type="range"
-        aria-label={`${p.label} (liukusäädin)`}
+        aria-label={t(m.params.slider, { label: p.label })}
         min={p.min}
         max={p.max}
         step={p.step}
@@ -86,13 +88,13 @@ function ParamRow({
         }}
       />
       <div className="param-range">
-        <span>{formatNum(p.min)}</span>
+        <span>{fmt.num(p.min)}</span>
         {value !== p.default && (
           <button type="button" className="link-btn" onClick={() => onChange(p.id, p.default)}>
-            oletus {formatNum(p.default)}
+            {t(m.params.default, { v: p.default })}
           </button>
         )}
-        <span>{formatNum(p.max)}</span>
+        <span>{fmt.num(p.max)}</span>
       </div>
       {p.help && <p className="param-help">{p.help}</p>}
     </div>

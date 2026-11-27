@@ -1,4 +1,4 @@
-import { toolById } from '../core/materials';
+import { useT } from '../i18n';
 import type { BuildStep } from '../core/types';
 
 interface Props {
@@ -8,18 +8,19 @@ interface Props {
 }
 
 export function StepsPanel({ steps, active, onSelect }: Props) {
+  const { m, t, toolName } = useT();
   if (steps.length === 0) {
-    return <p className="empty">Vaiheittaiset ohjeet tulevat tähän, kun malli on valmis.</p>;
+    return <p className="empty">{m.steps.empty}</p>;
   }
   const current = steps[active];
   return (
     <div className="steps">
       <div className="step-nav">
         <button type="button" className="btn" onClick={() => onSelect(active - 1)} disabled={active === 0}>
-          ← Edellinen
+          {m.steps.prev}
         </button>
         <span className="step-count">
-          Vaihe {active + 1} / {steps.length}
+          {t(m.steps.counter, { n: active + 1, total: steps.length })}
         </span>
         <button
           type="button"
@@ -27,7 +28,7 @@ export function StepsPanel({ steps, active, onSelect }: Props) {
           onClick={() => onSelect(active + 1)}
           disabled={active === steps.length - 1}
         >
-          Seuraava →
+          {m.steps.next}
         </button>
       </div>
 
@@ -48,12 +49,12 @@ export function StepsPanel({ steps, active, onSelect }: Props) {
                 <p>{s.text}</p>
                 {s.toolIds.length > 0 && (
                   <p className="step-tools">
-                    <span className="muted">Työkalut:</span>{' '}
-                    {s.toolIds.map((id) => toolById(id)?.name ?? id).join(', ')}
+                    <span className="muted">{m.steps.tools}</span>{' '}
+                    {s.toolIds.map(toolName).join(', ')}
                   </p>
                 )}
                 {s.highlightPartIds.length > 0 && (
-                  <p className="muted small">Vaiheen osat on korostettu 3D-näkymässä.</p>
+                  <p className="muted small">{m.steps.highlighted}</p>
                 )}
               </div>
             )}

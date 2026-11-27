@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { categoryInfo } from '../catalog';
 import { optimizeCuts } from '../core/cutOptimizer';
 import { buildShoppingList } from '../core/shoppingList';
-import type { Difficulty, ParamValues, ProjectModel } from '../core/types';
+import type { ParamValues, ProjectModel } from '../core/types';
+import { useT } from '../i18n';
 import { defaultValues } from '../models';
 import { routeHref } from '../route';
 import { CutListPanel } from './CutListPanel';
 import { FastenersToolsPanel } from './FastenersToolsPanel';
-import { formatEur } from './format';
 import { ParamPanel } from './ParamPanel';
 import { ShoppingListPanel } from './ShoppingListPanel';
 import { StepsPanel } from './StepsPanel';
@@ -15,8 +15,6 @@ import { TopBar, type NavigateFn } from './TopBar';
 import { Viewer3D } from './Viewer3D';
 
 type TabId = 'shopping' | 'cuts' | 'tools' | 'steps';
-
-const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Helppo', 2: 'Keskitaso', 3: 'Vaativa' };
 
 interface Props {
   model: ProjectModel;
@@ -31,10 +29,11 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
   const [values, setValues] = useState(initialValues);
   const [tab, setTab] = useState<TabId>('steps');
   const [stepIndex, setStepIndex] = useState(0);
+  const { m, t, fmt, shoppingLabels } = useT();
 
   const result = useMemo(() => model.build(values), [model, values]);
   const plan = useMemo(() => optimizeCuts(result.parts), [result]);
-  const shopping = useMemo(() => buildShoppingList(plan, result.fasteners), [plan, result]);
+  const shopping = useMemo(() => buildShoppingList(plan, result.fasteners, shoppingLabels), [plan, result, shoppingLabels]);
 
   // Pidä URL synkronissa, jotta mitoitetun ohjeen voi jakaa linkillä.
   useEffect(() => {
@@ -53,10 +52,10 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
     setValues((v) => ({ ...v, [id]: value }));
 
   const tabs: { id: TabId; label: string; count?: number }[] = [
-    { id: 'steps', label: 'Vaiheet', count: steps.length },
-    { id: 'shopping', label: 'Ostoslista', count: shopping.lines.length },
-    { id: 'cuts', label: 'Sahauslista', count: plan.boards.length },
-    { id: 'tools', label: 'Ruuvit ja työkalut' },
+    { id: 'steps', label: m.plan.tabs.steps, count: steps.length },
+    { id: 'shopping', label: m.plan.tabs.shopping, count: shopping.lines.length },
+    { id: 'cuts', label: m.plan.tabs.cuts, count: plan.boards.length },
+    { id: 'tools', label: m.plan.tabs.tools },
   ];
 
   const { width, height, depth } = result.overall;
@@ -67,38 +66,38 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
       <TopBar current={{ view: 'plan', model, values }} onNavigate={onNavigate} base={base} />
       <div className="app">
         <a className="back-link" href={routeHref({ view: 'catalog', category: null }, base)} onClick={onBack}>
-          ← Kaikki rakennusohjeet
+          {m.plan.back}
         </a>
 
         <section className="intro">
           <div>
             <span className="cat-tag" style={{ background: category.color }}>
-              {category.label}
+              {m.categories[category.id].label}
             </span>
             <h1>{model.name}</h1>
             <p className="lead">{model.description}</p>
           </div>
           <dl className="facts">
             <div>
-              <dt>Vaikeustaso</dt>
+              <dt>{m.plan.difficulty}</dt>
               <dd>
                 <span className={`difficulty d${model.difficulty}`} aria-label={`${model.difficulty}/3`}>
                   {[1, 2, 3].map((n) => (
                     <i key={n} className={n <= model.difficulty ? 'on' : undefined} />
                   ))}
                 </span>
-                {DIFFICULTY_LABEL[model.difficulty]}
+                {m.difficulty[model.difficulty]}
               </dd>
             </div>
             <div>
-              <dt>Ulkomitat (P × L × K)</dt>
+              <dt>{m.plan.overall}</dt>
               <dd>
-                {width} × {depth} × {height} mm
+                {fmt.num(width)} × {fmt.num(depth)} × {fmt.mm(height)}
               </dd>
             </div>
             <div>
-              <dt>Hinta-arvio</dt>
-              <dd>{shopping.lines.length > 0 ? formatEur(shopping.total) : '—'}</dd>
+              <dt>{m.plan.cost}</dt>
+              <dd>{shopping.lines.length > 0 ? fmt.eur(shopping.total) : '—'}</dd>
             </div>
           </dl>
         </section>
@@ -112,18 +111,18 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
               onReset={() => setValues(defaultValues(model))}
             />
           </aside>
-          <section className="viewer-wrap" aria-label="3D-esikatselu">
+          <section className="viewer-wrap" aria-label={m.plan.viewerLabel}>
             <Viewer3D result={result} highlightPartIds={highlightPartIds} />
             {tab === 'steps' && steps[activeStep] && (
               <div className="viewer-caption">
-                Vaihe {activeStep + 1}: {steps[activeStep].title}
+                {t(m.plan.stepCaption, { n: activeStep + 1, title: steps[activeStep].title })}
               </div>
             )}
           </section>
         </div>
 
         <section className="panel details">
-          <div className="tabs" role="tablist" aria-label="Ohjeen osiot">
+          <div className="tabs" role="tablist" aria-label={m.plan.sectionsLabel}>
             {tabs.map((t) => (
               <button
                 key={t.id}

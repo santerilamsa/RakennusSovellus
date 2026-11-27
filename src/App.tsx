@@ -5,7 +5,8 @@ import { PlanPage } from './components/PlanPage';
 import { TopBar } from './components/TopBar';
 import { HomePage } from './pages/HomePage';
 import type { Category } from './core/types';
-import { defaultValues, MODELS } from './models';
+import { useT } from './i18n';
+import { defaultValues, localizeModel, MODELS, modelsFor } from './models';
 import { parseRoute, routeHref, type Route } from './route';
 
 // Reititin. Reitit ja URL-muodot on kuvattu tiedostossa src/route.ts.
@@ -28,6 +29,7 @@ const sameUrl = (href: string) => href === window.location.pathname + window.loc
 export default function App() {
   // `visit` kasvaa jokaisella navigoinnilla, jotta ohjesivu alustuu URL:n mitoista uudelleen.
   const [{ route, visit }, setNav] = useState(() => ({ route: currentRoute(), visit: 0 }));
+  const { lang, m, t } = useT();
 
   // Vanhat linkit (/?malli=...) ja muut ei-kanoniset osoitteet → kanoninen muoto.
   useEffect(() => {
@@ -46,11 +48,11 @@ export default function App() {
   useEffect(() => {
     document.title =
       route.view === 'plan'
-        ? `${route.model.name} – RakennusApp`
+        ? t(m.app.titlePlan, { name: localizeModel(route.model, lang).name })
         : route.view === 'catalog'
-          ? 'Rakennusohjeet – RakennusApp'
-          : 'RakennusApp';
-  }, [route]);
+          ? m.app.titleCatalog
+          : m.app.name;
+  }, [route, lang, m, t]);
 
   const navigate = (to: Route, e?: MouseEvent<HTMLAnchorElement>) => {
     if (e) {
@@ -92,10 +94,11 @@ export default function App() {
   };
 
   if (route.view === 'plan') {
+    // Kielen vaihto vaihtaa vain mallin tekstit: key ei muutu, joten käyttäjän mitat säilyvät.
     return (
       <PlanPage
         key={visit}
-        model={route.model}
+        model={localizeModel(route.model, lang)}
         initialValues={route.values}
         base={BASE}
         onNavigate={navigate}
@@ -118,7 +121,7 @@ export default function App() {
         </div>
       ) : (
         // Alatunniste on vain etusivulla (HomePagen oma).
-        <HomePage models={MODELS} onOpenCatalog={openCatalog} onOpenModel={openModel} />
+        <HomePage lang={lang} models={modelsFor(lang)} onOpenCatalog={openCatalog} onOpenModel={openModel} />
       )}
     </>
   );

@@ -232,8 +232,9 @@ describe('tableModel', () => {
     const r = build({ length: 1800, height: 720 });
     const all = r.steps.map((s) => s.text).join(' ');
     expect(all).toContain('698 mm'); // jalka 720 − 22
-    expect(all).toContain('1800 mm');
-    expect(all).toContain('1740 mm'); // pitkä sivupuu
+    // Tuhaterotin on suomeksi sitova välilyönti (Intl fi-FI).
+    expect(all).toContain('1 800 mm');
+    expect(all).toContain('1 740 mm'); // pitkä sivupuu
   });
 
   it('ruuvimäärät skaalautuvat', () => {
