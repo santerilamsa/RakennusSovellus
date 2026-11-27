@@ -1,0 +1,152 @@
+.viewer3d {
+  position: relative;
+  width: 100%;
+  height: clamp(280px, 62vw, 520px);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e8e2d5;
+  border: 1px solid #ddd5c6;
+  /* Kosketus: OrbitControls hoitaa vedon ja nipistyksen. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewer3d__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Työkalurivi ---- */
+
+.viewer3d__toolbar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 30;
+}
+
+.viewer3d__btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #cfc5b2;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #2f3b45;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viewer3d__btn:hover {
+  background: #fff;
+}
+
+.viewer3d__btn:focus-visible {
+  outline: 2px solid #f07c1a;
+  outline-offset: 2px;
+}
+
+.viewer3d__btn[aria-pressed='true'] {
+  background: #2f3b45;
+  border-color: #2f3b45;
+  color: #fff;
+}
+
+.viewer3d__hint {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  margin: 0;
+  font-size: 0.75rem;
+  color: #7a7062;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* ---- Mittatekstit (DOM-overlay) ---- */
+
+.viewer3d__labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.viewer3d__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden; /* näytetään, kun paikka on laskettu */
+  will-change: transform;
+  white-space: nowrap;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #cfc5b2;
+  color: #2f3b45;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.viewer3d__label-name {
+  font-weight: 400;
+  color: #7a7062;
+}
+
+/* ---- Tyhjä tila ---- */
+
+.viewer3d--empty {
+  display: grid;
+  place-items: center;
+  touch-action: auto;
+}
+
+.viewer3d__empty {
+  max-width: 280px;
+  padding: 16px;
+  text-align: center;
+  color: #8a7f6f;
+}
+
+.viewer3d__empty-title {
+  margin: 10px 0 4px;
+  font-weight: 600;
+  color: #4a4238;
+}
+
+.viewer3d__empty-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 480px) {
+  .viewer3d {
+    height: 72vw;
+    min-height: 260px;
+    border-radius: 8px;
+  }
+
+  .viewer3d__label-name {
+    display: none;
+  }
+
+  .viewer3d__label {
+    font-size: 0.72rem;
+    padding: 1px 5px;
+  }
+
+  .viewer3d__hint {
+    display: none;
+  }
+}
