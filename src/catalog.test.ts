@@ -63,7 +63,7 @@ describe('filterEntries ja categoryCounts', () => {
     expect(filterEntries(entries, 'storage')).toEqual([]);
   });
   it('laskee määrät jokaiselle kategorialle, myös nollat', () => {
-    expect(categoryCounts(entries)).toEqual({ all: 4, workshop: 1, storage: 0, outdoor: 1, garden: 1, kids: 1 });
+    expect(categoryCounts(entries)).toEqual({ all: 4, furniture: 0, workshop: 1, storage: 0, outdoor: 1, garden: 1, kids: 1 });
   });
   it('kategorioiden määrät summautuvat kaikkiin', () => {
     const c = categoryCounts(catalogEntries(MODELS));

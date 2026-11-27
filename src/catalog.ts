@@ -12,6 +12,7 @@ export interface CategoryInfo {
 }
 
 export const CATEGORIES: CategoryInfo[] = [
+  { id: 'furniture', label: 'Huonekalut', slug: 'huonekalut', color: '#8a5a2b' },
   { id: 'workshop', label: 'Työpaja', slug: 'tyopaja', color: '#b4532a' },
   { id: 'storage', label: 'Säilytys', slug: 'sailytys', color: '#36698a' },
   { id: 'outdoor', label: 'Piha', slug: 'piha', color: '#55732b' },

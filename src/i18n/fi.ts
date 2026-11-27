@@ -19,6 +19,7 @@ export const fi = {
     homeLink: 'RakennusApp, etusivu',
   },
   categories: {
+    furniture: { label: 'Huonekalut', hint: 'Tuolit, pöydät, jakkarat' },
     workshop: { label: 'Työpaja', hint: 'Työpöydät, pukit, telineet' },
     storage: { label: 'Säilytys', hint: 'Hyllyt, laatikot, kaapit' },
     outdoor: { label: 'Piha', hint: 'Penkit, pöydät, katokset' },
@@ -193,6 +194,8 @@ export const fi = {
     'screw-5x80': 'Puuruuvi 5×80',
     'screw-6x120': 'Puuruuvi 6×120',
     'wall-plug-8': 'Yleistulppa 8 mm',
+    'hinge-60': 'Sarana 60 mm (2 kpl)',
+    'lid-stay': 'Kannen tukivarsi',
     'glue-wood': 'Puuliima D3 (750 ml)',
   },
   toolNames: {
