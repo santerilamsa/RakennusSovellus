@@ -14,6 +14,7 @@ export interface HomePageProps {
 
 /** Kategoriatunnukset ovat pieniä kirjaimia ilman ääkkösiä (käytetään reitityksessä). Nimet: i18n. */
 const HOME_CATEGORIES = [
+  { id: 'huonekalut', cat: 'furniture' },
   { id: 'tyopaja', cat: 'workshop' },
   { id: 'sailytys', cat: 'storage' },
   { id: 'piha', cat: 'outdoor' },
@@ -441,6 +442,8 @@ function FeatureIcon({ kind }: { kind: FeatureIconKind }) {
 
 function CategoryIcon({ id }: { id: (typeof HOME_CATEGORIES)[number]['id'] }) {
   const paths: Record<typeof id, string> = {
+    // tuoli
+    huonekalut: 'M9 3v13M9 16h14v3H9zM10 19v10M22 19v10M9 9h4',
     // työpöytä ja ruuvipuristin
     tyopaja: 'M3 10h26v4H3zM5 14v12M27 14v12M5 21h22M20 6h6v4M23 6v-2',
     // hyllykkö

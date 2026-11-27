@@ -12,6 +12,7 @@ export interface CategoryInfo {
 }
 
 export const CATEGORIES: CategoryInfo[] = [
+  { id: 'furniture', label: 'Huonekalut', slug: 'huonekalut', color: '#8a5a2b' },
   { id: 'workshop', label: 'Työpaja', slug: 'tyopaja', color: '#b4532a' },
   { id: 'storage', label: 'Säilytys', slug: 'sailytys', color: '#36698a' },
   { id: 'outdoor', label: 'Piha', slug: 'piha', color: '#55732b' },
@@ -36,10 +37,8 @@ export interface UpcomingPlan {
 
 export const UPCOMING_PLANS: UpcomingPlan[] = [
   { id: 'workbench', name: 'Työpenkki', category: 'workshop', adjusts: ['pituus', 'syvyys', 'korkeus'] },
-  { id: 'wall-shelf', name: 'Seinähylly', category: 'storage', adjusts: ['leveys', 'hyllyväli', 'tasot'] },
   { id: 'planter', name: 'Kasvatuslaatikko', category: 'garden', adjusts: ['pituus', 'leveys', 'korkeus'] },
   { id: 'outdoor-bench', name: 'Ulkopenkki', category: 'outdoor', adjusts: ['pituus', 'istuinkorkeus'] },
-  { id: 'outdoor-chair', name: 'Ulkotuoli', category: 'outdoor', adjusts: ['istuinleveys', 'istuinkorkeus'] },
   { id: 'kids-chair', name: 'Lasten tuoli', category: 'kids', adjusts: ['istuinkorkeus', 'leveys'] },
   { id: 'lumber-rack', name: 'Lautateline', category: 'storage', adjusts: ['korkeus', 'varret', 'tasot'] },
   { id: 'drawers', name: 'Laatikosto', category: 'storage', adjusts: ['aukon koko', 'laatikot'] },

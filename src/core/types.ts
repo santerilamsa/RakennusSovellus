@@ -65,7 +65,7 @@ export interface BuildResult {
 export type Difficulty = 1 | 2 | 3;
 
 /** Ohjekatalogin kategoria. Nimet ja värit: `src/catalog.ts`. */
-export type Category = 'workshop' | 'storage' | 'outdoor' | 'garden' | 'kids';
+export type Category = 'furniture' | 'workshop' | 'storage' | 'outdoor' | 'garden' | 'kids';
 
 /** Rakennusohje = parametrit + funktio joka laskee kaiken muun. */
 export interface ProjectModel {

@@ -20,6 +20,7 @@ export const en: Messages = {
     homeLink: 'RakennusApp, home',
   },
   categories: {
+    furniture: { label: 'Furniture', hint: 'Chairs, tables, stools' },
     workshop: { label: 'Workshop', hint: 'Workbenches, sawhorses, racks' },
     storage: { label: 'Storage', hint: 'Shelves, boxes, cabinets' },
     outdoor: { label: 'Yard', hint: 'Benches, tables, shelters' },
@@ -32,10 +33,8 @@ export const en: Messages = {
   pcsOne: '{n} pc',
   upcoming: {
     workbench: { name: 'Workbench', adjusts: ['length', 'depth', 'height'] },
-    'wall-shelf': { name: 'Wall shelf', adjusts: ['width', 'shelf spacing', 'shelves'] },
     planter: { name: 'Raised garden bed', adjusts: ['length', 'width', 'height'] },
     'outdoor-bench': { name: 'Outdoor bench', adjusts: ['length', 'seat height'] },
-    'outdoor-chair': { name: 'Outdoor chair', adjusts: ['seat width', 'seat height'] },
     'kids-chair': { name: "Kids' chair", adjusts: ['seat height', 'width'] },
     'lumber-rack': { name: 'Lumber rack', adjusts: ['height', 'arms', 'levels'] },
     drawers: { name: 'Chest of drawers', adjusts: ['opening size', 'drawers'] },
@@ -194,6 +193,8 @@ export const en: Messages = {
     'screw-5x80': 'Wood screw 5×80',
     'screw-6x120': 'Wood screw 6×120',
     'wall-plug-8': 'Wall plug 8 mm',
+    'hinge-60': 'Butt hinge 60 mm (pair)',
+    'lid-stay': 'Lid stay',
     'glue-wood': 'Wood glue D3 (750 ml)',
   },
   toolNames: {
