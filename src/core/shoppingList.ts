@@ -1,0 +1,63 @@
+import { fastenerById, profileById } from './materials';
+import type { CutPlan, FastenerUse, ShoppingLine, ShoppingList } from './types';
+
+const roundCents = (x: number) => Math.round((x + Number.EPSILON) * 100) / 100;
+
+/** 3600 → "3,6 m" */
+export function formatMeters(mm: number): string {
+  return `${(mm / 1000).toFixed(1).replace('.', ',')} m`;
+}
+
+/**
+ * Kokoaa ostoslistan: ensin sahatavara (profiili + myyntipituus), sitten kiinnikkeet
+ * kokonaisina pakkauksina. Rivit ovat siinä järjestyksessä kuin ne esiintyvät syötteessä.
+ */
+export function buildShoppingList(plan: CutPlan, fasteners: FastenerUse[]): ShoppingList {
+  const lines: ShoppingLine[] = [];
+
+  // Sahatavara
+  const lumber = new Map<string, { profileId: string; stockLength: number; count: number }>();
+  for (const board of plan.boards) {
+    const key = `${board.profileId}@${board.stockLength}`;
+    const entry = lumber.get(key);
+    if (entry) entry.count++;
+    else lumber.set(key, { profileId: board.profileId, stockLength: board.stockLength, count: 1 });
+  }
+  for (const [key, { profileId, stockLength, count }] of lumber) {
+    const profile = profileById(profileId);
+    const unitPrice = roundCents(((profile?.pricePerMeter ?? 0) * stockLength) / 1000);
+    lines.push({
+      kind: 'lumber',
+      itemId: key,
+      label: `${profile?.label ?? profileId} × ${formatMeters(stockLength)}`,
+      quantity: count,
+      unitPrice,
+      total: roundCents(unitPrice * count),
+    });
+  }
+
+  // Kiinnikkeet: summaa saman kiinnikkeen käytöt, pyöristä ylös pakkauksiin.
+  const pieces = new Map<string, number>();
+  for (const use of fasteners) {
+    if (!(use.quantity > 0)) continue;
+    pieces.set(use.fastenerId, (pieces.get(use.fastenerId) ?? 0) + use.quantity);
+  }
+  for (const [fastenerId, qty] of pieces) {
+    const f = fastenerById(fastenerId);
+    const packSize = f && f.packSize > 0 ? f.packSize : 1;
+    const packs = Math.ceil(qty / packSize);
+    const unitPrice = f?.packPrice ?? 0;
+    const name = f?.name ?? fastenerId;
+    lines.push({
+      kind: 'fastener',
+      itemId: fastenerId,
+      label: packSize > 1 ? `${name} (${packSize} kpl)` : name,
+      quantity: packs,
+      unitPrice,
+      total: roundCents(unitPrice * packs),
+    });
+  }
+
+  const total = roundCents(lines.reduce((s, l) => s + l.total, 0));
+  return { lines, total };
+}
