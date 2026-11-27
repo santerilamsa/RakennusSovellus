@@ -3,6 +3,7 @@ import { categoryBySlug, CATEGORIES } from './catalog';
 import { CatalogPage } from './components/CatalogPage';
 import { PlanPage } from './components/PlanPage';
 import { TopBar } from './components/TopBar';
+import { HomePage } from './pages/HomePage';
 import type { Category } from './core/types';
 import { defaultValues, MODELS } from './models';
 import { parseRoute, routeHref, type Route } from './route';
@@ -80,7 +81,7 @@ export default function App() {
     navigate({ view: 'catalog', category: null }, e);
   };
 
-  // Etusivun rajapinta (HomePage tulee omassa haarassaan).
+  // Etusivun napit: kategoria voi olla id (workshop) tai slug (tyopaja).
   const openCatalog = (category?: string) => {
     const id = CATEGORIES.find((c) => c.id === category)?.id ?? categoryBySlug(category ?? null);
     navigate({ view: 'catalog', category: id });
@@ -114,42 +115,14 @@ export default function App() {
           base={BASE}
         />
       ) : (
-        <HomePlaceholder onOpenCatalog={openCatalog} onOpenModel={openModel} />
+        <HomePage models={MODELS} onOpenCatalog={openCatalog} onOpenModel={openModel} />
       )}
-      <footer className="footer">
-        Kaikki ohjeet ovat ilmaisia. Mitat millimetreinä — mittaa kahdesti, sahaa kerran.
-      </footer>
+      {/* Etusivulla on oma alatunniste. */}
+      {route.view !== 'home' && (
+        <footer className="footer">
+          Kaikki ohjeet ovat ilmaisia. Mitat millimetreinä — mittaa kahdesti, sahaa kerran.
+        </footer>
+      )}
     </div>
-  );
-}
-
-/**
- * Väliaikainen etusivu. Korvataan komponentilla `src/pages/HomePage.tsx`:
- * `<HomePage models={MODELS} onOpenCatalog={openCatalog} onOpenModel={openModel} />`.
- */
-function HomePlaceholder({
-  onOpenCatalog,
-  onOpenModel,
-}: {
-  onOpenCatalog: (category?: string) => void;
-  onOpenModel: (modelId: string) => void;
-}) {
-  return (
-    <main className="home-placeholder">
-      <h1>Rakenna omilla mitoillasi.</h1>
-      <p className="lead">
-        Säädä mitat, ja ohje laskee sahauslistan, ostoslistan, ruuvit ja työvaiheet puolestasi.
-      </p>
-      <div className="home-actions">
-        <button type="button" className="btn btn-primary" onClick={() => onOpenCatalog()}>
-          Selaa rakennusohjeita →
-        </button>
-        {MODELS[0] && (
-          <button type="button" className="btn" onClick={() => onOpenModel(MODELS[0].id)}>
-            Avaa {MODELS[0].name.toLocaleLowerCase('fi-FI')}
-          </button>
-        )}
-      </div>
-    </main>
   );
 }
