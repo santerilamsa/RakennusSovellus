@@ -61,6 +61,7 @@ export const tableModel: ProjectModel = {
   description:
     'Tukeva peruspöytä: 48×98-runko ja -jalat, 22×120-lautakansi. Valinnaisena alahylly.',
   difficulty: 1,
+  category: 'outdoor',
   params: [
     { id: 'length', label: 'Pituus', unit: 'mm', min: 800, max: 2400, step: 10, default: 1600 },
     { id: 'width', label: 'Leveys', unit: 'mm', min: 500, max: 1000, step: 10, default: 800 },

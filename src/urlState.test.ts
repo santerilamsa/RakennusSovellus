@@ -7,6 +7,7 @@ const model: ProjectModel = {
   name: 'Testi',
   description: '',
   difficulty: 1,
+  category: 'workshop',
   params: [
     { id: 'a', label: 'A', unit: 'mm', min: 100, max: 1000, step: 10, default: 500 },
     { id: 'n', label: 'N', unit: 'kpl', min: 1, max: 5, step: 1, default: 2 },

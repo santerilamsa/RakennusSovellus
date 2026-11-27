@@ -1,0 +1,212 @@
+/* Ohjekatalogi */
+
+.catalog-hero {
+  padding: 16px 0 8px;
+}
+
+.catalog-hero h1 {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--steel-900);
+}
+
+.catalog-hero .lead {
+  margin-top: 8px;
+  font-size: 1.05rem;
+}
+
+/* ---- Suodatin ---- */
+
+.cat-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 0 20px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--border);
+}
+
+.cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 2px solid var(--cat);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--cat);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.cat-pill:hover {
+  background: color-mix(in srgb, var(--cat) 10%, var(--surface));
+}
+
+.cat-pill[aria-pressed='true'] {
+  background: var(--cat);
+  color: #fff;
+}
+
+.cat-pill-count {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* ---- Korttiruudukko ---- */
+
+.plan-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.plan-grid > li {
+  display: flex;
+}
+
+.plan-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    border-color 0.15s;
+}
+
+a.plan-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--wood-300);
+  box-shadow:
+    0 2px 4px rgb(60 40 20 / 10%),
+    0 10px 24px rgb(60 40 20 / 12%);
+}
+
+.plan-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(180deg, #eef1f3, #dfe4e8);
+  border-bottom: 1px solid var(--steel-200);
+  color: var(--steel-400);
+}
+
+.plan-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+
+.plan-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plan-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cat-tag,
+.plan-tag {
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+}
+
+.cat-tag {
+  background: var(--cat);
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.plan-tag {
+  border: 1px solid var(--steel-400);
+  color: var(--steel-800);
+  background: var(--steel-50);
+}
+
+.plan-adjusts {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.plan-adjusts-label {
+  margin-right: 4px;
+  font-weight: 800;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--steel-800);
+}
+
+/* Tulossa: himmennetty, ei klikattava */
+.plan-card.upcoming {
+  opacity: 0.6;
+  box-shadow: none;
+  border-style: dashed;
+  cursor: default;
+}
+
+.plan-card.upcoming .plan-thumb {
+  background: repeating-linear-gradient(-45deg, #eef1f3 0 10px, #e6eaed 10px 20px);
+}
+
+.plan-card.upcoming .plan-tag {
+  border-style: dashed;
+}
+
+@media (max-width: 1024px) {
+  .plan-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .plan-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cat-filter {
+    gap: 6px;
+  }
+
+  .cat-pill {
+    padding: 4px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-card {
+    transition: none;
+  }
+}
