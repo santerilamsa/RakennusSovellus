@@ -85,7 +85,7 @@ select {
 
 /* Yläpalkki on koko sivun levyinen; sisältö samassa leveydessä kuin .app. */
 .topbar {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   background: var(--steel-800);
   color: var(--steel-50);
   border-bottom: 4px solid var(--accent);
@@ -181,7 +181,8 @@ select {
 
 .back-link {
   display: inline-block;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
+  font-size: 0.9rem;
   color: var(--accent-dark);
   font-weight: 600;
   text-decoration: none;
@@ -201,19 +202,20 @@ select {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .intro h1 {
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-size: clamp(1.4rem, 3vw, 1.8rem);
   color: var(--wood-700);
 }
 
 .lead {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: var(--muted);
-  max-width: 60ch;
+  max-width: 90ch;
+  font-size: 0.92rem;
 }
 
 .facts {
@@ -227,12 +229,12 @@ select {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 8px 12px;
-  min-width: 120px;
+  padding: 5px 10px;
+  min-width: 110px;
 }
 
 .facts dt {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
@@ -264,12 +266,21 @@ select {
   background: var(--accent);
 }
 
+/* Mitat ja 3D täyttävät ruudun: yläpalkki, otsikkorivi ja alamarginaali vievät noin 225 px. */
 .workspace {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-columns: 300px minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
+  height: clamp(420px, calc(100dvh - 225px), 820px);
   margin-bottom: 16px;
+}
+
+/* Mittapaneeli vierii sisällään, jos parametreja on paljon. */
+.sidebar {
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: var(--radius);
 }
 
 .panel {
@@ -300,12 +311,12 @@ select {
 /* ---- Parametrit ---- */
 
 .param-panel {
-  padding: 16px;
-  height: 100%;
+  padding: 12px 14px;
+  min-height: 100%;
 }
 
 .param {
-  padding: 12px 0;
+  padding: 8px 0;
   border-bottom: 1px dashed var(--border);
 }
 
@@ -314,11 +325,12 @@ select {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 
 .param-head label {
   font-weight: 600;
+  font-size: 0.92rem;
 }
 
 .param-input {
@@ -336,10 +348,10 @@ select {
 }
 
 .param-input input {
-  width: 76px;
+  width: 68px;
   border: 0;
   background: transparent;
-  padding: 5px 4px 5px 8px;
+  padding: 3px 4px 3px 8px;
   text-align: right;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -354,7 +366,7 @@ select {
 
 input[type='range'] {
   width: 100%;
-  height: 28px;
+  height: 24px;
   margin: 0;
   background: transparent;
   appearance: none;
@@ -410,8 +422,9 @@ input[type='range']::-moz-range-thumb {
 }
 
 .param-help {
-  margin: 4px 0 0;
-  font-size: 0.85rem;
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
   color: var(--muted);
 }
 
@@ -471,15 +484,11 @@ input[type='range']::-moz-range-thumb {
   background: transparent;
 }
 
-.copy-btn {
-  min-width: 150px;
-}
-
 /* ---- 3D ---- */
 
 .viewer-wrap {
   position: relative;
-  min-height: 460px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   border-radius: var(--radius);
@@ -492,6 +501,11 @@ input[type='range']::-moz-range-thumb {
 .viewer-wrap > :first-child {
   flex: 1;
   min-height: 0;
+}
+
+/* 3D-näkymä täyttää työtilan korkeuden (Viewer3D.css:n oletuskorkeus on erillisnäkymille). */
+.viewer-wrap > .viewer3d {
+  height: auto;
 }
 
 .viewer-caption {
@@ -923,11 +937,24 @@ input[type='range']::-moz-range-thumb {
   /* Puhelimella 3D ensin, mitat sen alla */
   .viewer-wrap {
     order: -1;
-    min-height: 320px;
   }
 
   .param-panel {
     height: auto;
+  }
+
+  /* Pienellä näytöllä sivu vierii normaalisti, ei kiinteää korkeutta. */
+  .workspace {
+    height: auto;
+  }
+
+  .viewer-wrap > .viewer3d {
+    flex: none;
+    height: clamp(260px, 72vw, 460px);
+  }
+
+  .sidebar {
+    overflow: visible;
   }
 }
 
@@ -954,11 +981,6 @@ input[type='range']::-moz-range-thumb {
 
   .topbar-actions {
     order: 2;
-  }
-
-  .copy-btn {
-    min-width: 0;
-    padding: 6px 10px;
   }
 
   .topbar {

@@ -31,7 +31,6 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
   const [values, setValues] = useState(initialValues);
   const [tab, setTab] = useState<TabId>('steps');
   const [stepIndex, setStepIndex] = useState(0);
-  const [copied, setCopied] = useState<'ok' | 'fail' | null>(null);
 
   const result = useMemo(() => model.build(values), [model, values]);
   const plan = useMemo(() => optimizeCuts(result.parts), [result]);
@@ -46,27 +45,12 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
     }
   }, [model, values, base]);
 
-  useEffect(() => {
-    if (!copied) return;
-    const t = window.setTimeout(() => setCopied(null), 2000);
-    return () => window.clearTimeout(t);
-  }, [copied]);
-
   const steps = result.steps;
   const activeStep = Math.min(stepIndex, Math.max(0, steps.length - 1));
   const highlightPartIds = tab === 'steps' ? (steps[activeStep]?.highlightPartIds ?? []) : [];
 
   const setParam = (id: string, value: number) =>
     setValues((v) => ({ ...v, [id]: value }));
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied('ok');
-    } catch {
-      setCopied('fail');
-    }
-  };
 
   const tabs: { id: TabId; label: string; count?: number }[] = [
     { id: 'steps', label: 'Vaiheet', count: steps.length },
@@ -80,17 +64,12 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
 
   return (
     <>
-      <TopBar current={{ view: 'plan', model, values }} onNavigate={onNavigate} base={base}>
-        <button type="button" className="btn btn-primary copy-btn" onClick={copyLink}>
-          {copied === 'ok' ? '✓ Linkki kopioitu' : copied === 'fail' ? 'Kopiointi epäonnistui' : '🔗 Kopioi linkki'}
-        </button>
-      </TopBar>
+      <TopBar current={{ view: 'plan', model, values }} onNavigate={onNavigate} base={base} />
       <div className="app">
-  
         <a className="back-link" href={routeHref({ view: 'catalog', category: null }, base)} onClick={onBack}>
           ← Kaikki rakennusohjeet
         </a>
-  
+
         <section className="intro">
           <div>
             <span className="cat-tag" style={{ background: category.color }}>
@@ -123,7 +102,7 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
             </div>
           </dl>
         </section>
-  
+
         <div className="workspace">
           <aside className="sidebar">
             <ParamPanel
@@ -142,7 +121,7 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
             )}
           </section>
         </div>
-  
+
         <section className="panel details">
           <div className="tabs" role="tablist" aria-label="Ohjeen osiot">
             {tabs.map((t) => (
