@@ -59,6 +59,80 @@
   color: #fff;
 }
 
+.viewer3d__btn--accent {
+  background: #f07c1a;
+  border-color: #d96a0e;
+  color: #fff;
+}
+
+.viewer3d__btn--accent:hover {
+  background: #d96a0e;
+}
+
+.viewer3d__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---- Kokoamisanimaation toistopalkki ---- */
+
+.viewer3d__player {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #cfc5b2;
+  backdrop-filter: blur(4px);
+  color: #2f3b45;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer3d__player .viewer3d__btn {
+  min-height: 32px;
+  background: #fff;
+}
+
+.viewer3d__btn--icon {
+  width: 32px;
+  padding: 0;
+  flex: none;
+}
+
+.viewer3d__btn--rec {
+  flex: none;
+}
+
+.viewer3d__player .viewer3d__btn--rec[aria-pressed='true'] {
+  background: #c62828;
+  border-color: #c62828;
+  color: #fff;
+  opacity: 1;
+}
+
+.viewer3d__scrub {
+  flex: 1;
+  min-width: 60px;
+  accent-color: #f07c1a;
+}
+
+.viewer3d__step,
+.viewer3d__time {
+  flex: none;
+  white-space: nowrap;
+}
+
+.viewer3d__time {
+  color: #7a7062;
+}
+
 .viewer3d__hint {
   position: absolute;
   left: 10px;
@@ -147,6 +221,18 @@
   }
 
   .viewer3d__hint {
+    display: none;
+  }
+
+  .viewer3d__player {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    gap: 4px;
+    padding: 4px 6px;
+  }
+
+  .viewer3d__time {
     display: none;
   }
 }

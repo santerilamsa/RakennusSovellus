@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ComponentRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type Ref, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Edges, Grid, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
+import { buildAssemblyPlan, pieceProgress, stageAt, type AssemblyPiece } from '../core/assembly';
 import type { Box, BuildResult } from '../core/types';
 import { useT, type I18n } from '../i18n';
 import './Viewer3D.css';
@@ -9,6 +10,19 @@ import './Viewer3D.css';
 interface Props {
   result: BuildResult;
   highlightPartIds?: string[];
+  /** Valittu ohjevaihe: kokoamisanimaatio hyppää sen alkuun. */
+  activeStep?: number;
+  /** Kokoamisanimaatio siirtyi toiseen vaiheeseen. */
+  onStepChange?: (stepIndex: number) => void;
+  /** Kokoamisanimaatio avattiin. */
+  onAssembleStart?: () => void;
+  /** Tallennettavan videon tiedostonimen alku. */
+  videoName?: string;
+  /**
+   * Ohjattu tila (rakennustila): näyttää kokoamisen aikavälin start…end ja pysähtyy.
+   * Uusi `key` toistaa välin uudelleen. Omat Kokoa- ja toistokontrollit piilotetaan.
+   */
+  segment?: { start: number; end: number; key: string | number };
 }
 
 /** Millimetrit → three.js-yksiköt (1 yksikkö = 1 m). */
@@ -56,12 +70,184 @@ function sceneDims(result: BuildResult): Dims {
   };
 }
 
-export function Viewer3D({ result, highlightPartIds }: Props) {
+export function Viewer3D({
+  result,
+  highlightPartIds,
+  activeStep,
+  onStepChange,
+  onAssembleStart,
+  videoName,
+  segment,
+}: Props) {
   const [showDims, setShowDims] = useState(true);
   const [resetKey, setResetKey] = useState(0);
   const labelRefs = useRef<(HTMLElement | null)[]>([]);
   const i18n = useT();
   const { m, t, fmt } = i18n;
+
+  // ---- Kokoamisanimaatio ----
+  const plan = useMemo(() => buildAssemblyPlan(result), [result]);
+  const [animOn, setAnimOn] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [stage, setStage] = useState(0);
+  const [recording, setRecording] = useState(false);
+  const time = useRef(0);
+  const stageRef = useRef(0);
+  const scrubRef = useRef<HTMLInputElement>(null);
+  const timeLabelRef = useRef<HTMLSpanElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  /** Kuva kuvalta -tila: toisto pysähtyy tähän aikaan (null = toista loppuun asti). */
+  const stopAt = useRef<number | null>(null);
+  const [continuous, setContinuous] = useState(false);
+  const reducedMotion = useMemo(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    [],
+  );
+
+  const goToStage = (i: number) => {
+    stageRef.current = i;
+    setStage(i);
+    onStepChange?.(i);
+  };
+
+  /** Kutsutaan joka framella Canvasin sisältä. */
+  const onTick = (tNow: number) => {
+    if (scrubRef.current) scrubRef.current.value = String(tNow);
+    if (timeLabelRef.current) timeLabelRef.current.textContent = `${clock(tNow)} / ${clock(plan.duration)}`;
+    const s = stageAt(plan, tNow);
+    if (s !== stageRef.current) goToStage(s);
+    if (playing && stopAt.current !== null && tNow >= stopAt.current) {
+      setPlaying(false);
+    } else if (playing && tNow >= plan.duration) {
+      setPlaying(false);
+      const rec = recorderRef.current;
+      // Pieni tauko lopussa, jotta valmis rakennelma näkyy videolla.
+      if (rec && rec.state === 'recording') window.setTimeout(() => rec.state === 'recording' && rec.stop(), 1200);
+    }
+  };
+
+  /** Kokoaa yhden vaiheen ja pysähtyy sen loppuun (kuva kuvalta). */
+  const playStage = (i: number, notify = true) => {
+    const st = plan.stages[i];
+    if (!st) return;
+    time.current = st.start;
+    stopAt.current = Math.max(st.start, st.end - 0.001);
+    stageRef.current = i;
+    setStage(i);
+    if (notify) onStepChange?.(i);
+    setContinuous(false);
+    setPlaying(true);
+  };
+
+  /** Toistaa koko kokoamisen videona. */
+  const playAll = (fromStart: boolean) => {
+    stopAt.current = null;
+    if (fromStart || time.current >= plan.duration) {
+      time.current = 0;
+      goToStage(0);
+    }
+    setContinuous(true);
+    setPlaying(true);
+  };
+
+  const startAssembly = () => {
+    setAnimOn(true);
+    playStage(0);
+    onAssembleStart?.();
+  };
+
+  const stopRecording = () => {
+    const rec = recorderRef.current;
+    if (rec && rec.state === 'recording') rec.stop();
+  };
+
+  const closeAssembly = () => {
+    stopRecording();
+    setAnimOn(false);
+    setPlaying(false);
+  };
+
+  const togglePlay = () => {
+    if (playing) setPlaying(false);
+    else playAll(false);
+  };
+
+  const startRecording = () => {
+    const canvas = canvasRef.current;
+    if (!canvas || typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
+      window.alert(m.viewer.recordUnsupported);
+      return;
+    }
+    const mimeType = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm', 'video/mp4'].find((type) =>
+      MediaRecorder.isTypeSupported(type),
+    );
+    const stream = canvas.captureStream(30);
+    let rec: MediaRecorder;
+    try {
+      rec = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), videoBitsPerSecond: 8_000_000 });
+    } catch {
+      stream.getTracks().forEach((tr) => tr.stop());
+      window.alert(m.viewer.recordUnsupported);
+      return;
+    }
+    const chunks: Blob[] = [];
+    rec.ondataavailable = (e) => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+    rec.onstop = () => {
+      stream.getTracks().forEach((tr) => tr.stop());
+      recorderRef.current = null;
+      setRecording(false);
+      if (chunks.length === 0) return;
+      const type = rec.mimeType || mimeType || 'video/webm';
+      const blob = new Blob(chunks, { type });
+      const ext = type.includes('mp4') ? 'mp4' : 'webm';
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${videoName ?? 'rakennusapp'}-${m.viewer.videoFile}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    };
+    recorderRef.current = rec;
+    setRecording(true);
+    setAnimOn(true);
+    playAll(true);
+    rec.start(250);
+  };
+
+  // Tallennus pysähtyy, jos näkymä poistuu kesken.
+  useEffect(() => () => recorderRef.current?.stop(), []);
+
+  // Ohjattu tila: toista annettu väli aina, kun se vaihtuu.
+  const segStart = segment?.start;
+  const segEnd = segment?.end;
+  const segKey = segment?.key;
+  useEffect(() => {
+    if (segStart === undefined || segEnd === undefined) return;
+    time.current = segStart;
+    stopAt.current = Math.max(segStart, segEnd - 0.001);
+    stageRef.current = stageAt(plan, segStart);
+    setStage(stageRef.current);
+    setAnimOn(true);
+    setContinuous(false);
+    setPlaying(true);
+  }, [segStart, segEnd, segKey, plan]);
+
+  // Käyttäjä valitsi vaiheen ohjeesta: kokoa se vaihe.
+  useEffect(() => {
+    if (segment || !animOn || recording || activeStep === undefined || activeStep === stageRef.current) return;
+    playStage(activeStep, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- vain vaiheen vaihtuessa
+  }, [activeStep, animOn, plan]);
+
+  const animStage = plan.stages[Math.min(stage, plan.stages.length - 1)];
+  const animHighlight = new Set(animStage?.highlightPartIds ?? []);
+  const lift = Math.max(result.overall.height * 0.35, 250);
+  const dimsVisible = showDims && !recording;
 
   const hasGeometry = result.parts.some((p) => p.placements.length > 0);
   const dims = sceneDims(result);
@@ -104,10 +290,35 @@ export function Viewer3D({ result, highlightPartIds }: Props) {
         shadows="percentage"
         dpr={[1, 2]}
         camera={{ fov: 40, near: 0.01, far: 100, position: [2, 1.5, 3] }}
+        onCreated={({ gl }) => {
+          canvasRef.current = gl.domElement;
+        }}
       >
         <color attach="background" args={[FLOOR_COLOR]} />
         <Lights dims={dims} />
         <Floor dims={dims} />
+        {animOn ? (
+          <group>
+            <AssemblyClock time={time} playing={playing} duration={plan.duration} onTick={onTick} />
+            {plan.pieces.map((piece) => {
+              const i = result.parts.findIndex((p) => p.id === piece.partId);
+              const hi = segment
+                ? piece.start >= segment.start - 1e-6 && piece.start < segment.end
+                : animHighlight.has(piece.partId) && piece.stepIndex <= stage;
+              return (
+                <AnimatedPiece
+                  key={`${piece.partId}-${piece.index}`}
+                  piece={piece}
+                  time={time}
+                  lift={lift}
+                  color={WOOD_COLORS[i % WOOD_COLORS.length]}
+                  state={hi ? 'highlight' : 'normal'}
+                  ghost={!!segment}
+                />
+              );
+            })}
+          </group>
+        ) : (
         <group>
           {result.parts.map((part, i) => {
             const state = !highlight.active ? 'normal' : highlight.ids.has(part.id) ? 'highlight' : 'dim';
@@ -121,16 +332,17 @@ export function Viewer3D({ result, highlightPartIds }: Props) {
             ));
           })}
         </group>
-        {showDims && (
+        )}
+        {dimsVisible && (
           <>
             <DimensionLines specs={specs} />
             <LabelProjector specs={specs} labels={labelRefs} />
           </>
         )}
-        <CameraRig dims={dims} resetKey={resetKey} />
+        <CameraRig dims={dims} resetKey={resetKey} autoRotate={animOn && playing && continuous && !reducedMotion} />
       </Canvas>
 
-      {showDims && (
+      {dimsVisible && (
         <div className="viewer3d__labels" aria-hidden="true">
           {specs.map((s, i) => (
             <span
@@ -158,9 +370,157 @@ export function Viewer3D({ result, highlightPartIds }: Props) {
         <button type="button" className="viewer3d__btn" onClick={() => setResetKey((k) => k + 1)}>
           {m.viewer.center}
         </button>
+        {!segment && (
+        <button
+          type="button"
+          className="viewer3d__btn viewer3d__btn--accent"
+          title={animOn ? m.viewer.closeAnim : m.viewer.assembleTitle}
+          aria-pressed={animOn}
+          onClick={animOn ? closeAssembly : startAssembly}
+        >
+          {m.viewer.assemble}
+        </button>
+        )}
       </div>
-      <p className="viewer3d__hint">{m.viewer.hint}</p>
+
+      {segment ? null : animOn ? (
+        <div className="viewer3d__player">
+          <button
+            type="button"
+            className="viewer3d__btn viewer3d__btn--icon"
+            onClick={() => playStage(Math.max(0, stage - 1))}
+            disabled={recording || stage === 0}
+            aria-label={m.viewer.prevStep}
+            title={m.viewer.prevStep}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className="viewer3d__btn viewer3d__btn--icon"
+            onClick={() => playStage(Math.min(plan.stages.length - 1, stage + 1))}
+            disabled={recording || stage >= plan.stages.length - 1}
+            aria-label={m.viewer.nextStep}
+            title={m.viewer.nextStep}
+          >
+            ›
+          </button>
+          <button
+            type="button"
+            className="viewer3d__btn viewer3d__btn--icon"
+            onClick={togglePlay}
+            disabled={recording}
+            aria-label={playing ? m.viewer.pause : m.viewer.play}
+            title={playing ? m.viewer.pause : m.viewer.play}
+          >
+            {playing ? '❚❚' : '▶'}
+          </button>
+          <button
+            type="button"
+            className="viewer3d__btn viewer3d__btn--icon"
+            onClick={() => playAll(true)}
+            disabled={recording}
+            aria-label={m.viewer.replay}
+            title={m.viewer.replay}
+          >
+            ↺
+          </button>
+          <input
+            ref={scrubRef}
+            className="viewer3d__scrub"
+            type="range"
+            min={0}
+            max={plan.duration}
+            step={0.01}
+            defaultValue={0}
+            disabled={recording}
+            aria-label={m.viewer.timeline}
+            onInput={(e) => {
+              stopAt.current = null;
+              setPlaying(false);
+              time.current = Number(e.currentTarget.value);
+            }}
+          />
+          <span className="viewer3d__step">
+            {t(m.viewer.stepShort, { n: Math.min(stage, plan.stages.length - 1) + 1, total: plan.stages.length })}
+          </span>
+          <span ref={timeLabelRef} className="viewer3d__time" aria-hidden="true" />
+          <button
+            type="button"
+            className="viewer3d__btn viewer3d__btn--rec"
+            onClick={startRecording}
+            disabled={recording}
+            aria-pressed={recording}
+          >
+            {recording ? m.viewer.recording : m.viewer.record}
+          </button>
+        </div>
+      ) : (
+        <p className="viewer3d__hint">{m.viewer.hint}</p>
+      )}
     </div>
+  );
+}
+
+/** Sekunnit muotoon m:ss. */
+function clock(s: number): string {
+  const total = Math.floor(s);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+// ---- Kokoamisanimaatio ------------------------------------------------------
+
+/** Kuljettaa animaation kelloa ja ilmoittaa ajan joka framella. */
+function AssemblyClock({
+  time,
+  playing,
+  duration,
+  onTick,
+}: {
+  time: RefObject<number>;
+  playing: boolean;
+  duration: number;
+  onTick: (t: number) => void;
+}) {
+  useFrame((_, delta) => {
+    if (playing) time.current = Math.min(duration, time.current + Math.min(delta, 0.1));
+    onTick(Math.min(time.current, duration));
+  });
+  return null;
+}
+
+/** Kappale, joka laskeutuu ylhäältä paikalleen omalla vuorollaan. */
+function AnimatedPiece({
+  piece,
+  time,
+  lift,
+  color,
+  state,
+  ghost = false,
+}: {
+  piece: AssemblyPiece;
+  time: RefObject<number>;
+  lift: number;
+  color: string;
+  state: PartState;
+  /** Näytä paikalleen tulevan kappaleen haamu, kunnes kappale on paikallaan. */
+  ghost?: boolean;
+}) {
+  const ref = useRef<THREE.Mesh>(null);
+  const ghostRef = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const p = pieceProgress(piece, time.current);
+    mesh.visible = p > 0;
+    mesh.position.y = (piece.box.y + (1 - p) * lift) * MM;
+    if (ghostRef.current) ghostRef.current.visible = p < 1;
+  });
+  return (
+    <>
+      <PartBox box={piece.box} color={color} state={state} meshRef={ref} />
+      {ghost && <PartBox box={piece.box} color={color} state="dim" meshRef={ghostRef} />}
+    </>
   );
 }
 
@@ -168,11 +528,22 @@ export function Viewer3D({ result, highlightPartIds }: Props) {
 
 type PartState = 'normal' | 'highlight' | 'dim';
 
-function PartBox({ box, color, state }: { box: Box; color: string; state: PartState }) {
+function PartBox({
+  box,
+  color,
+  state,
+  meshRef,
+}: {
+  box: Box;
+  color: string;
+  state: PartState;
+  meshRef?: Ref<THREE.Mesh>;
+}) {
   const dim = state === 'dim';
   const hi = state === 'highlight';
   return (
     <mesh
+      ref={meshRef}
       position={[box.x * MM, box.y * MM, box.z * MM]}
       castShadow={!dim}
       receiveShadow={!dim}
@@ -359,7 +730,7 @@ function LabelProjector({
  * Rajaa kameran ulkomittojen mukaan. Mittojen muuttuessa säilyttää käyttäjän
  * valitseman katselusuunnan ja liukuu pehmeästi uuteen etäisyyteen.
  */
-function CameraRig({ dims, resetKey }: { dims: Dims; resetKey: number }) {
+function CameraRig({ dims, resetKey, autoRotate = false }: { dims: Dims; resetKey: number; autoRotate?: boolean }) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const get = useThree((s) => s.get);
   const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
@@ -434,6 +805,8 @@ function CameraRig({ dims, resetKey }: { dims: Dims; resetKey: number }) {
       dampingFactor={0.12}
       enablePan
       screenSpacePanning
+      autoRotate={autoRotate}
+      autoRotateSpeed={0.8}
       minDistance={radius * 0.6}
       maxDistance={radius * 8}
       maxPolarAngle={Math.PI / 2 - 0.04}
