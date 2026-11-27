@@ -79,6 +79,71 @@ describe('tableModel', () => {
     expect(topBoardLayout(800).count).toBe(7);
   });
 
+  it('reunalaudalla on aina ≥ 40 mm tukea ja lautojen väli ≤ 10 mm (kaikki leveys × ylitys)', () => {
+    for (let width = 500; width <= 1000; width += 10) {
+      for (let overhang = 0; overhang <= 60; overhang += 5) {
+        const label = `leveys ${width}, ylitys ${overhang}`;
+        const layout = topBoardLayout(width, overhang);
+        expect(layout.edgeWidth - layout.overhang, label).toBeGreaterThanOrEqual(40);
+        expect(layout.gap, label).toBeGreaterThanOrEqual(5 - EPS);
+        expect(layout.gap, label).toBeLessThanOrEqual(10 + EPS);
+        expect(layout.overhang, label).toBeLessThanOrEqual(overhang);
+        expect(layout.overhangLimited, label).toBe(layout.overhang < overhang);
+
+        // Sama tarkistettuna 3D-geometriasta: reunalaudan ja pitkän sivupuun päällekkäisyys
+        const r = build({ width, overhang });
+        const boards = [
+          ...part(r, 'top-board').placements,
+          ...(r.parts.some((p) => p.id === 'top-edge') ? part(r, 'top-edge').placements : []),
+        ].sort((a, b) => a.z - b.z);
+        expect(boards.length, label).toBe(layout.count);
+        const aprons = [...part(r, 'apron-long').placements].sort((a, b) => a.z - b.z);
+        expect(overlap(boards[0], aprons[0], 'z'), label).toBeGreaterThanOrEqual(40 - EPS);
+        expect(overlap(boards[boards.length - 1], aprons[1], 'z'), label).toBeGreaterThanOrEqual(40 - EPS);
+        for (let i = 1; i < boards.length; i++) {
+          const gap = range(boards[i], 'z')[0] - range(boards[i - 1], 'z')[1];
+          expect(gap, label).toBeLessThanOrEqual(10 + EPS);
+          expect(gap, label).toBeGreaterThanOrEqual(5 - EPS);
+        }
+
+        // Rajattu ylitys kerrotaan kansivaiheessa
+        const topText = r.steps.find((s) => s.id === 'top')!.text;
+        expect(topText.includes('ylitys on rajattu'), label).toBe(layout.overhangLimited);
+        expect(r.overall).toEqual({ width: 1600, height: 750, depth: width });
+      }
+    }
+  });
+
+  it('esimerkkitapaukset: leveys 500 / ylitys 60 ja leveys 520 / ylitys 60', () => {
+    // 500: yksi lauta vähemmän (4 kokonaista lautaa, väli ≈ 6,7 mm)
+    const a = topBoardLayout(500, 60);
+    expect(a).toMatchObject({ count: 4, edgeWidth: 120, overhang: 60, overhangLimited: false });
+    // 520: neljällä laudalla väli olisi 13,3 mm → pidetään 5 lautaa ja rajataan ylitys 30 mm:iin
+    const b = topBoardLayout(520, 60);
+    expect(b).toMatchObject({ count: 5, edgeWidth: 70, overhang: 30, overhangLimited: true });
+    const text = build({ width: 520, overhang: 60 }).steps.find((s) => s.id === 'top')!.text;
+    expect(text).toContain('rajattu 30 mm:iin');
+  });
+
+  it('jalkavaiheen teksti vastaa 3D-mallin jalan asentoa', () => {
+    const r = build();
+    const text = r.steps.find((s) => s.id === 'legs')!.text;
+    expect(text).not.toMatch(/98 mm leveä kylki on pitkää sivupuuta vasten/);
+    expect(text).toContain('98 mm leveä kylki on päätypuuta vasten');
+    expect(text).toContain('48 mm syrjä pitkää sivupuuta vasten');
+    // 3D: jalka 48 mm X-suunnassa (päätypuuta vasten) ja 98 mm Z-suunnassa (pitkää sivupuuta vasten)
+    const leg = part(r, 'leg').placements[0];
+    expect(leg.sx).toBe(48);
+    expect(leg.sz).toBe(98);
+    // Ruuvit eivät tule läpi: 6×120 sivupuun (48) läpi jalan 98 mm suuntaan, 5×80 päätypuun läpi 48 mm suuntaan
+    expect(120 - 48).toBeLessThan(leg.sz);
+    expect(80 - 48).toBeLessThan(leg.sx);
+    const long = part(r, 'apron-long').placements.find((b) => touches(b, leg))!;
+    const short = part(r, 'apron-short').placements.find((b) => touches(b, leg))!;
+    expect(overlap(long, leg, 'x')).toBeCloseTo(48, 6); // kapea syrjä sivupuuta vasten
+    expect(overlap(short, leg, 'z')).toBeCloseTo(98, 6); // leveä kylki päätypuuta vasten
+  });
+
   it('välijuoksut pitävät kansilautojen tukivälin ≤ 800 mm', () => {
     expect(crossbarCount(680)).toBe(0);
     expect(crossbarCount(848)).toBe(0);

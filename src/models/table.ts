@@ -5,17 +5,23 @@ import type { Box, BuildStep, FastenerUse, Part, ProjectModel } from '../core/ty
 // Rakenne (X = pituus, Y = ylös, Z = leveys, origo lattialla keskellä):
 // - Runko 48×98 lappeellaan pystyssä: pitkät sivupuut koko rungon mittaisia, lyhyet päätypuut
 //   pitkien väliin. Runko ruuvataan pitkien sivupuiden läpi päätypuiden syrjään.
-// - Jalat 48×98 rungon sisänurkissa (98 mm leveyssuunnassa). Ruuvit menevät sivupuun läpi jalan
-//   pitkään syyhyn (ei päätypuuhun) → tukevampi kuin jalkojen väliin pusketut sivupuut.
+// - Jalat 48×98 rungon sisänurkissa (98 mm leveyssuunnassa): leveä 98 mm kylki päätypuuta vasten,
+//   kapea 48 mm syrjä pitkää sivupuuta vasten. 6×120 menee pitkän sivupuun läpi jalan syrjään
+//   (jalkaa 98 mm syvyydeltä → 72 mm puuhun, ei läpi), 5×80 päätypuun läpi jalan kylkeen
+//   (jalkaa 48 mm syvyydeltä → 32 mm puuhun, ei läpi).
 // - Pitkissä pöydissä rungon sisään välijuoksut, jotta kansilaudoilla on tuki enintään ~800 mm välein.
 // - Kansi 22×120-laudoista pöydän pituussuunnassa 5 mm välein. Reunimmaiset laudat halkaistaan,
-//   jotta kansi on täsmälleen annetun levyinen. Kansi ylittää rungon joka sivulta `overhang` verran.
+//   jotta kansi on täsmälleen annetun levyinen. Kansi ylittää rungon joka sivulta `overhang` verran,
+//   mutta reunalaudasta on aina ≥ 40 mm rungon päällä (ks. topBoardLayout: tarvittaessa yksi lauta
+//   vähemmän ja väli ≤ 10 mm, muuten ylitystä rajataan).
 // - Valinnainen alahylly: 48×98-hyllyjuoksut päätyjen jalkaparien sisäpintaan ja niiden päälle
 //   22×120-rimat pöydän pituussuunnassa.
 
 const BOARD_T = 22; // kansilaudan paksuus
 const BOARD_W = 120; // kansilaudan leveys
 const TOP_GAP = 5; // kansilautojen väli (tavoite)
+const MAX_TOP_GAP = 10; // kansilautojen väli enintään, jos lautamäärää vähennetään
+const MIN_EDGE_SUPPORT = 40; // reunalaudasta vähintään näin paljon rungon päällä
 const FRAME_T = 48; // 48×98: paksuus
 const FRAME_H = 98; // 48×98: leveys
 const MAX_SUPPORT_SPAN = 800; // kansilautojen tukiväli enintään
@@ -37,9 +43,8 @@ const mm = (v: number): string => {
   return Number.isInteger(r) ? String(r) : r.toFixed(1).replace('.', ',');
 };
 
-/** Kansilautojen jako: kokonaiset laudat + kaksi halkaistua reunalautaa. */
-export function topBoardLayout(width: number) {
-  const count = Math.max(3, Math.ceil((width + TOP_GAP) / (BOARD_W + TOP_GAP)));
+/** Lautajako annetulla lautamäärällä: reunalauta mahdollisimman leveä, välit ≥ 5 mm tasan. */
+function layoutWithCount(width: number, count: number) {
   // Reunalaudan leveys kokonaisiksi millimetreiksi, välit jakavat loput tasan (≥ 5 mm).
   const edgeWidth = Math.min(
     BOARD_W,
@@ -47,6 +52,35 @@ export function topBoardLayout(width: number) {
   );
   const gap = (width - 2 * edgeWidth - (count - 2) * BOARD_W) / (count - 1);
   return { count, edgeWidth, gap };
+}
+
+/**
+ * Kansilautojen jako: kokonaiset laudat + kaksi halkaistua reunalautaa.
+ *
+ * Reunalaudasta on rungon päällä `edgeWidth − overhang` mm, ja sen pitää olla vähintään
+ * MIN_EDGE_SUPPORT, jotta laudan voi ruuvata runkoon. Järjestys:
+ * 1. tavallinen jako (väli 5 mm), jos reunalauta saa tuen;
+ * 2. muuten yksi lauta vähemmän, jos väli pysyy enintään MAX_TOP_GAP;
+ * 3. muuten tavallinen jako ja ylitystä rajataan (`overhang` = edgeWidth − MIN_EDGE_SUPPORT).
+ * Palauttaa käytetyn ylityksen ja tiedon, rajattiinko sitä.
+ */
+export function topBoardLayout(width: number, overhang = 0) {
+  const count = Math.max(3, Math.ceil((width + TOP_GAP) / (BOARD_W + TOP_GAP)));
+  const base = layoutWithCount(width, count);
+  if (base.edgeWidth - overhang >= MIN_EDGE_SUPPORT) {
+    return { ...base, overhang, overhangLimited: false };
+  }
+  if (count > 3) {
+    const fewer = layoutWithCount(width, count - 1);
+    if (fewer.edgeWidth - overhang >= MIN_EDGE_SUPPORT && fewer.gap <= MAX_TOP_GAP + 1e-9) {
+      return { ...fewer, overhang, overhangLimited: false };
+    }
+  }
+  return {
+    ...base,
+    overhang: Math.max(0, base.edgeWidth - MIN_EDGE_SUPPORT),
+    overhangLimited: true,
+  };
 }
 
 /** Kansilautojen välituet (välijuoksut) rungon sisällä. */
@@ -91,8 +125,12 @@ export const tableModel: ProjectModel = {
     const L = v.length;
     const W = v.width;
     const H = v.height;
-    const o = v.overhang ?? 30;
+    const requestedOverhang = v.overhang ?? 30;
     const hasShelf = (v.shelf ?? 0) >= 1;
+
+    // Kannen jako ratkaisee käytetyn ylityksen: reunalaudan alle jää aina ≥ 40 mm runkoa.
+    const top = topBoardLayout(W, requestedOverhang);
+    const o = top.overhang;
 
     // Rungon ulkomitat
     const Lf = L - 2 * o;
@@ -162,7 +200,6 @@ export const tableModel: ProjectModel = {
     });
 
     // --- Kansi ---
-    const top = topBoardLayout(W);
     const topY = H - BOARD_T / 2;
     const fullBoards = top.edgeWidth === BOARD_W ? top.count : top.count - 2;
     const boardZs: { z: number; w: number }[] = [];
@@ -297,8 +334,11 @@ export const tableModel: ProjectModel = {
       title: 'Kiinnitä jalat',
       text:
         `Käännä runko ylösalaisin tasaiselle lattialle. Aseta jalat (${mm(legLen)} mm) rungon sisänurkkiin ` +
-        `niin, että jalan 98 mm leveä kylki on pitkää sivupuuta vasten ja jalan pää on tasan rungon yläreunan kanssa. ` +
-        `Purista paikalleen, liimaa ja ruuvaa: 2 × 6×120 pitkän sivupuun läpi ja 2 × 5×80 päätypuun läpi jokaiseen jalkaan. ` +
+        `niin, että jalan 98 mm leveä kylki on päätypuuta vasten, kapea 48 mm syrjä pitkää sivupuuta vasten ` +
+        `ja jalan pää on tasan rungon yläreunan kanssa. ` +
+        `Purista paikalleen, liimaa ja ruuvaa jokaiseen jalkaan: 2 × 6×120 pitkän sivupuun läpi jalan kapeaan syrjään ` +
+        `(ruuvi menee jalan 98 mm leveyden suuntaan) ja 2 × 5×80 päätypuun läpi jalan leveään kylkeen ` +
+        `(lyhyempi ruuvi, koska jalkaa on tässä suunnassa vain 48 mm – 6×120 tulisi läpi). ` +
         `Tarkista kulmaviivaimella, että jalat ovat pystysuorassa.`,
       highlightPartIds: ['leg'],
       toolIds: ['square', 'drill', 'bits', 'clamps'],
@@ -321,6 +361,9 @@ export const tableModel: ProjectModel = {
       title: 'Asenna kansi',
       text:
         `Käännä pöytä jaloilleen. ` +
+        (top.overhangLimited
+          ? `Huom: kannen ylitys on rajattu ${mm(o)} mm:iin (pyydetty ${mm(requestedOverhang)} mm), jotta reunalauta saa vähintään ${MIN_EDGE_SUPPORT} mm tuen rungosta. `
+          : '') +
         (ripped
           ? `Halkaise kaksi kansilautaa pyörösahalla ${mm(top.edgeWidth)} mm leveiksi reunalaudoiksi (sahattu syrjä rungon puolelle). `
           : '') +
