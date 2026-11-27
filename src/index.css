@@ -1,0 +1,925 @@
+/* RakennusApp — työpajahenkinen ulkoasu: lämmin puu + teräs */
+
+:root {
+  --wood-50: #fbf7f0;
+  --wood-100: #f4ecdf;
+  --wood-200: #e8d9c0;
+  --wood-300: #d6bc93;
+  --wood-500: #b07d45;
+  --wood-600: #95622d;
+  --wood-700: #6f4720;
+  --steel-50: #f2f4f6;
+  --steel-200: #cfd6dd;
+  --steel-400: #8a97a4;
+  --steel-600: #4c5a67;
+  --steel-800: #27313b;
+  --steel-900: #1a2129;
+  --accent: #d9822b;
+  --accent-dark: #b4661a;
+  --ok: #3f7d4e;
+  --warn-bg: #fff1e0;
+  --warn-fg: #8a4a0b;
+
+  --bg: var(--wood-100);
+  --surface: #fffdf9;
+  --text: var(--steel-900);
+  --muted: var(--steel-600);
+  --border: var(--wood-200);
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(60 40 20 / 8%), 0 4px 14px rgb(60 40 20 / 6%);
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    repeating-linear-gradient(90deg, rgb(176 125 69 / 3%) 0 2px, transparent 2px 120px),
+    var(--bg);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- Rakenne ---- */
+
+.app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin: 0 -16px 16px;
+  background: var(--steel-800);
+  color: var(--steel-50);
+  border-bottom: 4px solid var(--accent);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-right: auto;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--wood-300), var(--wood-500));
+  color: var(--steel-900);
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.model-select select {
+  background: var(--steel-900);
+  color: var(--steel-50);
+  border: 1px solid var(--steel-600);
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-width: 140px;
+}
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.intro h1 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: var(--wood-700);
+}
+
+.lead {
+  margin: 4px 0 0;
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.facts > div {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  min-width: 120px;
+}
+
+.facts dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.difficulty {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.difficulty i {
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--wood-200);
+  transform: skewX(-12deg);
+}
+
+.difficulty i.on {
+  background: var(--accent);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 16px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.sub-title {
+  font-size: 1rem;
+  color: var(--wood-700);
+  margin: 16px 0 8px;
+}
+
+.sub-title:first-child {
+  margin-top: 0;
+}
+
+/* ---- Parametrit ---- */
+
+.param-panel {
+  padding: 16px;
+  height: 100%;
+}
+
+.param {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.param-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.param-head label {
+  font-weight: 600;
+}
+
+.param-input {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--wood-300);
+  border-radius: 8px;
+  background: var(--wood-50);
+  overflow: hidden;
+}
+
+.param-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(217 130 43 / 20%);
+}
+
+.param-input input {
+  width: 76px;
+  border: 0;
+  background: transparent;
+  padding: 5px 4px 5px 8px;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.param-input .unit {
+  padding: 0 8px 0 2px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+input[type='range'] {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--fill, 50%), var(--steel-200) var(--fill, 50%));
+}
+
+input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--steel-200);
+}
+
+input[type='range']::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--steel-800);
+  border: 3px solid var(--wood-50);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--steel-800);
+  border: 3px solid var(--wood-50);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+
+.param-range {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--steel-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.param-help {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+/* ---- Napit ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--wood-300);
+  background: var(--wood-50);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--wood-100);
+  border-color: var(--wood-500);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent-dark);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+.btn-ghost {
+  margin-top: 16px;
+  width: 100%;
+  background: transparent;
+}
+
+.copy-btn {
+  min-width: 150px;
+}
+
+/* ---- 3D ---- */
+
+.viewer-wrap {
+  position: relative;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--steel-200);
+  background: linear-gradient(180deg, #e9edf0, #d9dfe4);
+  box-shadow: var(--shadow);
+}
+
+.viewer-wrap > :first-child {
+  flex: 1;
+  min-height: 0;
+}
+
+.viewer-caption {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  max-width: calc(100% - 200px);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgb(26 33 41 / 82%);
+  color: #fff;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+/* Viewer3D:n väliaikainen paikkamerkki */
+.viewer-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 360px;
+  padding: 16px;
+  text-align: center;
+  color: var(--steel-600);
+}
+
+/* ---- Välilehdet ---- */
+
+.details {
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--wood-100);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 6px 0;
+  scrollbar-width: thin;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-bottom: -1px;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.active {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--wood-700);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+
+.tab-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--wood-200);
+  color: var(--wood-700);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.tab-panel {
+  padding: 16px;
+}
+
+.empty {
+  margin: 0;
+  padding: 20px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
+.note {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.warning {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+/* ---- Taulukot ---- */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th,
+.data-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--wood-100);
+}
+
+.data-table thead th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  border-bottom: 2px solid var(--border);
+}
+
+.data-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data-table .group-row th {
+  padding-top: 14px;
+  color: var(--wood-700);
+  font-size: 0.85rem;
+}
+
+.data-table tfoot th,
+.data-table tfoot td {
+  border-top: 2px solid var(--steel-800);
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.data-table .total {
+  font-size: 1.15rem;
+  color: var(--accent-dark);
+}
+
+/* ---- Sahauslista ---- */
+
+.plan-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.plan-summary b {
+  color: var(--text);
+}
+
+.boards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.board-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.board-no {
+  color: var(--steel-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.board-name {
+  font-weight: 700;
+}
+
+.board-waste {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.board-bar {
+  display: flex;
+  height: 40px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--wood-600);
+  background: var(--wood-600);
+  gap: 2px; /* sahauslinja */
+}
+
+.cut {
+  flex-grow: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(90deg, rgb(111 71 32 / 10%) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, var(--wood-300), #c9a676);
+  color: var(--wood-700);
+  overflow: hidden;
+}
+
+.cut-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  padding: 0 4px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.cut-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.cut-len {
+  font-variant-numeric: tabular-nums;
+}
+
+.waste {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--steel-200) 0 6px,
+    var(--steel-50) 6px 12px
+  );
+}
+
+/* ---- Ruuvit ja työkalut ---- */
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.two-col .sub-title {
+  margin-top: 0;
+}
+
+.item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--wood-100);
+}
+
+.item-qty {
+  min-width: 64px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--wood-700);
+}
+
+.item-note {
+  color: var(--muted);
+}
+
+.tool-check {
+  color: var(--accent);
+}
+
+.tools li.optional {
+  color: var(--muted);
+}
+
+.tools li.optional .tool-check {
+  color: var(--steel-400);
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--steel-200);
+  background: var(--steel-50);
+  color: var(--steel-600);
+  font-size: 0.72rem;
+  vertical-align: middle;
+}
+
+/* ---- Vaiheet ---- */
+
+.step-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.step-count {
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.step {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--wood-50);
+}
+
+.step.active {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 2px rgb(217 130 43 / 15%);
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.step-no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--wood-200);
+  color: var(--wood-700);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.step.done .step-no {
+  background: var(--ok);
+  color: #fff;
+}
+
+.step.active .step-no {
+  background: var(--accent);
+  color: #fff;
+}
+
+.step-title {
+  font-weight: 600;
+}
+
+.step.done .step-title {
+  color: var(--muted);
+}
+
+.step-body {
+  padding: 0 12px 12px 52px;
+}
+
+.step-body p {
+  margin: 0 0 8px;
+}
+
+.step-tools {
+  font-size: 0.9rem;
+}
+
+/* ---- Alatunniste ---- */
+
+.footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ---- Responsiivisuus ---- */
+
+@media (max-width: 860px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Puhelimella 3D ensin, mitat sen alla */
+  .viewer-wrap {
+    order: -1;
+    min-height: 320px;
+  }
+
+  .param-panel {
+    height: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .brand {
+    flex: 1 1 100%;
+  }
+
+  .model-select {
+    flex: 1;
+  }
+
+  .model-select select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .copy-btn {
+    min-width: 0;
+  }
+
+  .topbar {
+    position: static;
+  }
+
+  .facts {
+    width: 100%;
+  }
+
+  .facts > div {
+    flex: 1 1 calc(50% - 8px);
+  }
+
+  .tab {
+    padding: 10px 10px;
+  }
+
+  .step-nav .btn {
+    padding: 8px 10px;
+  }
+
+  .step-body {
+    padding-left: 12px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 8px 6px;
+  }
+}
