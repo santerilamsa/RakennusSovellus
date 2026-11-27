@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties, type MouseEvent } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import {
   CATEGORIES,
   categoryCounts,
@@ -10,16 +10,18 @@ import {
 import type { Category } from '../core/types';
 import { defaultValues, MODELS } from '../models';
 import { routeHref, type Route } from '../route';
-import { useThumbnail } from './thumbnails';
+import type { NavigateFn } from './TopBar';
+import { ModelThumbnail, PlanIcon } from './ModelThumbnail';
 import './CatalogPage.css';
 
 interface Props {
   category: Category | null;
   onFilter: (category: Category | null) => void;
-  onNavigate: (route: Route, e: MouseEvent<HTMLAnchorElement>) => void;
+  onNavigate: NavigateFn;
+  base: string;
 }
 
-export function CatalogPage({ category, onFilter, onNavigate }: Props) {
+export function CatalogPage({ category, onFilter, onNavigate, base }: Props) {
   const entries = useMemo(() => catalogEntries(MODELS), []);
   const counts = useMemo(() => categoryCounts(entries), [entries]);
   const visible = filterEntries(entries, category);
@@ -60,7 +62,7 @@ export function CatalogPage({ category, onFilter, onNavigate }: Props) {
         <ul className="plan-grid">
           {visible.map((e) => (
             <li key={e.id}>
-              <PlanCard entry={e} onNavigate={onNavigate} />
+              <PlanCard entry={e} onNavigate={onNavigate} base={base} />
             </li>
           ))}
         </ul>
@@ -72,9 +74,11 @@ export function CatalogPage({ category, onFilter, onNavigate }: Props) {
 function PlanCard({
   entry,
   onNavigate,
+  base,
 }: {
   entry: CatalogEntry;
-  onNavigate: Props['onNavigate'];
+  onNavigate: NavigateFn;
+  base: string;
 }) {
   const cat = categoryInfo(entry.category);
   const style = { '--cat': cat.color } as CSSProperties;
@@ -82,7 +86,7 @@ function PlanCard({
   const body = (
     <>
       <div className="plan-thumb">
-        {entry.kind === 'model' ? <ModelThumb entry={entry} /> : <UpcomingIcon />}
+        {entry.kind === 'model' ? <ModelThumbnail model={entry.model} /> : <PlanIcon />}
       </div>
       <div className="plan-info">
         <h2 className="plan-name">{entry.name}</h2>
@@ -110,31 +114,10 @@ function PlanCard({
     <a
       className="plan-card"
       style={style}
-      href={routeHref(route, window.location.pathname)}
+      href={routeHref(route, base)}
       onClick={(e) => onNavigate(route, e)}
     >
       {body}
     </a>
-  );
-}
-
-function ModelThumb({ entry }: { entry: Extract<CatalogEntry, { kind: 'model' }> }) {
-  const { model } = entry;
-  const url = useThumbnail(`${model.id}:default`, () => model.build(defaultValues(model)));
-  if (url) return <img src={url} alt={`${entry.name} oletusmitoilla`} loading="lazy" />;
-  if (url === null) return <UpcomingIcon />;
-  return <span className="plan-thumb-loading" aria-label="Ladataan esikatselua" />;
-}
-
-/** Yleinen lautakuvake tulossa-korteille ja varakuvaksi. */
-function UpcomingIcon() {
-  return (
-    <svg className="plan-thumb-icon" viewBox="0 0 64 48" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-        <path d="M8 18 32 8l24 10-24 10L8 18Z" />
-        <path d="M8 18v6l24 10 24-10v-6" />
-        <path d="M14 26v14m36-14v14M24 34v10m16-10v10" strokeLinecap="round" />
-      </g>
-    </svg>
   );
 }

@@ -11,7 +11,7 @@ import { formatEur } from './format';
 import { ParamPanel } from './ParamPanel';
 import { ShoppingListPanel } from './ShoppingListPanel';
 import { StepsPanel } from './StepsPanel';
-import { TopBar } from './TopBar';
+import { TopBar, type NavigateFn } from './TopBar';
 import { Viewer3D } from './Viewer3D';
 
 type TabId = 'shopping' | 'cuts' | 'tools' | 'steps';
@@ -21,11 +21,13 @@ const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Helppo', 2: 'Keskitas
 interface Props {
   model: ProjectModel;
   initialValues: ParamValues;
-  catalogHref: string;
-  onCatalog: (e: MouseEvent<HTMLAnchorElement>) => void;
+  base: string;
+  onNavigate: NavigateFn;
+  /** Paluulinkki katalogiin. */
+  onBack: (e: MouseEvent<HTMLAnchorElement>) => void;
 }
 
-export function PlanPage({ model, initialValues, catalogHref, onCatalog }: Props) {
+export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Props) {
   const [values, setValues] = useState(initialValues);
   const [tab, setTab] = useState<TabId>('steps');
   const [stepIndex, setStepIndex] = useState(0);
@@ -37,12 +39,12 @@ export function PlanPage({ model, initialValues, catalogHref, onCatalog }: Props
 
   // Pidä URL synkronissa, jotta mitoitetun ohjeen voi jakaa linkillä.
   useEffect(() => {
-    const url = routeHref({ view: 'plan', model, values }, window.location.pathname) + window.location.hash;
+    const url = routeHref({ view: 'plan', model, values }, base) + window.location.hash;
     if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
       // Säilytä history.state, jotta paluu katalogiin osaa käyttää selaimen historiaa.
       window.history.replaceState(window.history.state, '', url);
     }
-  }, [model, values]);
+  }, [model, values, base]);
 
   useEffect(() => {
     if (!copied) return;
@@ -78,13 +80,13 @@ export function PlanPage({ model, initialValues, catalogHref, onCatalog }: Props
 
   return (
     <div className="app">
-      <TopBar catalogHref={catalogHref} onCatalog={onCatalog} catalogActive={false}>
+      <TopBar current={{ view: 'plan', model, values }} onNavigate={onNavigate} base={base}>
         <button type="button" className="btn btn-primary copy-btn" onClick={copyLink}>
           {copied === 'ok' ? '✓ Linkki kopioitu' : copied === 'fail' ? 'Kopiointi epäonnistui' : '🔗 Kopioi linkki'}
         </button>
       </TopBar>
 
-      <a className="back-link" href={catalogHref} onClick={onCatalog}>
+      <a className="back-link" href={routeHref({ view: 'catalog', category: null }, base)} onClick={onBack}>
         ← Kaikki rakennusohjeet
       </a>
 

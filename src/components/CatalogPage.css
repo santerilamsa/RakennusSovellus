@@ -112,33 +112,6 @@ a.plan-card:hover {
   color: var(--steel-400);
 }
 
-.plan-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.plan-thumb-icon {
-  width: 40%;
-  height: auto;
-}
-
-.plan-thumb-loading {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 3px solid var(--steel-200);
-  border-top-color: var(--accent);
-  animation: plan-spin 0.8s linear infinite;
-}
-
-@keyframes plan-spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
 .plan-info {
   display: flex;
   flex-direction: column;
@@ -233,9 +206,7 @@ a.plan-card:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plan-card,
-  .plan-thumb-loading {
+  .plan-card {
     transition: none;
-    animation: none;
   }
 }

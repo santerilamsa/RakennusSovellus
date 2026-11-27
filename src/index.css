@@ -119,11 +119,38 @@ select {
   font-weight: 900;
 }
 
+.topbar {
+  flex-wrap: wrap;
+}
+
 .topnav {
+  order: 1;
+  flex: 1 1 auto;
   display: flex;
-  gap: 4px;
-  margin-right: auto;
+  align-items: center;
+  gap: 2px;
   margin-left: 12px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topnav-sep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: var(--steel-600);
+}
+
+.topnav a.topnav-cat {
+  color: var(--steel-400);
+}
+
+.topbar-actions {
+  order: 2;
+  margin-left: auto;
+  display: flex;
 }
 
 .topnav a {
@@ -135,6 +162,7 @@ select {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .topnav a:hover {
@@ -882,6 +910,31 @@ input[type='range']::-moz-range-thumb {
   font-size: 0.9rem;
 }
 
+/* ---- Väliaikainen etusivu (korvataan HomePage-komponentilla) ---- */
+
+.home-placeholder {
+  padding: clamp(32px, 10vw, 96px) 0;
+}
+
+.home-placeholder h1 {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.home-placeholder .lead {
+  margin-top: 8px;
+  font-size: 1.05rem;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
 /* ---- Alatunniste ---- */
 
 .footer {
@@ -915,17 +968,29 @@ input[type='range']::-moz-range-thumb {
     gap: 8px;
   }
 
+  .brand {
+    margin-right: auto;
+  }
+
+  /* Puhelimella navigaatio omalle rivilleen, vieritettävä vaakasuunnassa */
   .topnav {
-    margin-left: 0;
+    order: 3;
+    flex: 1 1 100%;
+    margin: 0 -16px;
+    padding: 0 12px;
   }
 
   .topnav a {
-    padding: 6px 4px;
+    padding: 8px 8px;
+  }
+
+  .topbar-actions {
+    order: 2;
   }
 
   .copy-btn {
     min-width: 0;
-    flex: 1 1 100%;
+    padding: 6px 10px;
   }
 
   .topbar {
