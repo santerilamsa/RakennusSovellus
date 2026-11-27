@@ -13,6 +13,9 @@ const WOOD_COLORS = ['#c9955c', '#d6a76f', '#bd8850', '#dcb27e', '#c49058'];
 const EDGE_COLOR = '#5b3d21';
 const VIEW_DIR = new THREE.Vector3(0.9, 0.75, 1.6).normalize();
 
+/** Välimuistin koko: vanhimmat käyttämättömät kuvat poistetaan tämän yli. */
+export const MAX_CACHED = 120;
+
 const cache = new Map<string, string | null>();
 const listeners = new Map<string, Set<() => void>>();
 const queue: { key: string; build: () => BuildResult }[] = [];
@@ -119,6 +122,23 @@ function renderResult(result: BuildResult): string {
   return url;
 }
 
+/**
+ * Pitää välimuistin enintään `max` kuvassa poistamalla vanhimmat kuvat, joita mikään
+ * näkymä ei juuri nyt käytä (rakennustila tekee uudet kuvat jokaisella mittamuutoksella).
+ */
+export function pruneCache(
+  entries: Map<string, unknown>,
+  inUse: (key: string) => boolean,
+  max = MAX_CACHED,
+): void {
+  for (const key of [...entries.keys()]) {
+    if (entries.size <= max) return;
+    if (!inUse(key)) entries.delete(key);
+  }
+}
+
+const inUse = (key: string) => (listeners.get(key)?.size ?? 0) > 0;
+
 function notify(key: string) {
   listeners.get(key)?.forEach((fn) => fn());
 }
@@ -135,6 +155,7 @@ function processQueue() {
     }
     cache.set(job.key, url);
     notify(job.key);
+    pruneCache(cache, inUse);
   }
   if (queue.length > 0) schedule();
   else releaseRenderer();
@@ -165,6 +186,7 @@ export function useThumbnail(key: string, build: () => BuildResult): string | nu
     }
     return () => {
       set.delete(fn);
+      if (set.size === 0) listeners.delete(key);
     };
     // build on vakio per key
     // eslint-disable-next-line react-hooks/exhaustive-deps

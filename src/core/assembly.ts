@@ -80,14 +80,21 @@ export function buildAssemblyPlan(result: BuildResult): AssemblyPlan {
   for (let s = 0; s < stageCount; s++) {
     // Saman osan kappaleet peräkkäin (yksi kuva per osa), osat alimmasta kappaleesta
     // alkaen ja osan sisällä alhaalta ylös. Lajittelu on vakaa.
+    // Tasatilanteessa osat osaluettelon järjestyksessä: vertailu on johdonmukainen, joten
+    // saman osan kappaleet eivät sekoitu toisen osan kappaleiden väliin.
     const lowest = new Map<string, number>();
-    for (const p of byStage[s]) lowest.set(p.partId, Math.min(lowest.get(p.partId) ?? Infinity, bottom(p.box)));
+    const order = new Map<string, number>();
+    for (const p of byStage[s]) {
+      lowest.set(p.partId, Math.min(lowest.get(p.partId) ?? Infinity, bottom(p.box)));
+      if (!order.has(p.partId)) order.set(p.partId, order.size);
+    }
     const list = byStage[s]
       .slice()
       .sort(
         (a, b) =>
           lowest.get(a.partId)! - lowest.get(b.partId)! ||
-          (a.partId === b.partId ? bottom(a.box) - bottom(b.box) : 0),
+          order.get(a.partId)! - order.get(b.partId)! ||
+          bottom(a.box) - bottom(b.box),
       );
     const stagger = list.length > 1 ? Math.min(STAGGER, MAX_STAGGER_SPAN / (list.length - 1)) : 0;
     const start = t;

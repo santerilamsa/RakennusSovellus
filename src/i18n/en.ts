@@ -230,7 +230,7 @@ export const en: Messages = {
     'screw-5x80': 'Wood screw 5×80',
     'screw-6x120': 'Wood screw 6×120',
     'wall-plug-8': 'Wall plug 8 mm',
-    'hinge-60': 'Butt hinge 60 mm (pair)',
+    'hinge-60': 'Butt hinge 60 mm',
     'lid-stay': 'Lid stay',
     'glue-wood': 'Wood glue D3 (750 ml)',
   },

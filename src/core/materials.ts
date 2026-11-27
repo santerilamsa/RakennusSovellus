@@ -42,7 +42,7 @@ export const FASTENERS: Fastener[] = [
   { id: 'screw-5x80', name: 'Puuruuvi 5×80', packSize: 100, packPrice: 12.9 },
   { id: 'screw-6x120', name: 'Puuruuvi 6×120', packSize: 50, packPrice: 14.9 },
   { id: 'wall-plug-8', name: 'Yleistulppa 8 mm', packSize: 20, packPrice: 4.5 },
-  { id: 'hinge-60', name: 'Sarana 60 mm (2 kpl)', packSize: 2, packPrice: 6.9 },
+  { id: 'hinge-60', name: 'Sarana 60 mm', packSize: 2, packPrice: 6.9 },
   { id: 'lid-stay', name: 'Kannen tukivarsi', packSize: 1, packPrice: 9.9 },
   { id: 'glue-wood', name: 'Puuliima D3 (750 ml)', packSize: 1, packPrice: 11.5 },
 ];

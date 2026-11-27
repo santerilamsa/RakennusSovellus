@@ -229,7 +229,7 @@ export const fi = {
     'screw-5x80': 'Puuruuvi 5×80',
     'screw-6x120': 'Puuruuvi 6×120',
     'wall-plug-8': 'Yleistulppa 8 mm',
-    'hinge-60': 'Sarana 60 mm (2 kpl)',
+    'hinge-60': 'Sarana 60 mm',
     'lid-stay': 'Kannen tukivarsi',
     'glue-wood': 'Puuliima D3 (750 ml)',
   },

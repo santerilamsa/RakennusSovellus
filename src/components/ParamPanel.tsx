@@ -91,7 +91,7 @@ function ParamRow({
         <span>{fmt.num(p.min)}</span>
         {value !== p.default && (
           <button type="button" className="link-btn" onClick={() => onChange(p.id, p.default)}>
-            {t(m.params.default, { v: p.default })}
+            {t(m.params.default, { v: fmt.num(p.default) })}
           </button>
         )}
         <span>{fmt.num(p.max)}</span>
