@@ -91,7 +91,7 @@ select {
   border-bottom: 4px solid var(--accent);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 100; /* 3D-näkymän napit (z-index 30) jäävät palkin alle vieritettäessä */
 }
 
 .brand {
@@ -551,7 +551,7 @@ input[type='range']::-moz-range-thumb {
   position: absolute;
   left: 12px;
   top: 12px;
-  max-width: calc(100% - 200px);
+  max-width: calc(100% - 380px);
   padding: 6px 10px;
   border-radius: 6px;
   background: rgb(26 33 41 / 82%);
@@ -561,7 +561,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* Kapealla näytöllä vaiheteksti 3D-nappien alle, jotta pidemmät (esim. englanninkieliset) napit mahtuvat. */
-@media (max-width: 560px) {
+@media (max-width: 900px) {
   .viewer-caption {
     top: 56px;
     max-width: calc(100% - 24px);

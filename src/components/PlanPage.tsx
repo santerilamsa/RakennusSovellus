@@ -121,20 +121,22 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
               onStepChange={setStepIndex}
               onAssembleStart={() => setTab('steps')}
               videoName={model.id}
+              toolbarExtra={
+                steps.length > 0 && (
+                  <button
+                    type="button"
+                    className="viewer3d__btn viewer3d__btn--accent"
+                    title={m.buildMode.openTitle}
+                    onClick={() => {
+                      setTab('steps');
+                      setBuildMode(true);
+                    }}
+                  >
+                    {m.buildMode.open}
+                  </button>
+                )
+              }
             />
-            {steps.length > 0 && (
-              <button
-                type="button"
-                className="btn btn-primary build-mode-open"
-                title={m.buildMode.openTitle}
-                onClick={() => {
-                  setTab('steps');
-                  setBuildMode(true);
-                }}
-              >
-                {m.buildMode.open}
-              </button>
-            )}
             {tab === 'steps' && steps[activeStep] && (
               <div className="viewer-caption">
                 {t(m.plan.stepCaption, { n: activeStep + 1, title: steps[activeStep].title })}
