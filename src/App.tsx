@@ -105,24 +105,21 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <>
       <TopBar current={route} onNavigate={navigate} base={BASE} />
       {route.view === 'catalog' ? (
-        <CatalogPage
-          category={route.category}
-          onFilter={(category: Category | null) => navigate({ view: 'catalog', category })}
-          onNavigate={navigate}
-          base={BASE}
-        />
+        <div className="app">
+          <CatalogPage
+            category={route.category}
+            onFilter={(category: Category | null) => navigate({ view: 'catalog', category })}
+            onNavigate={navigate}
+            base={BASE}
+          />
+        </div>
       ) : (
+        // Alatunniste on vain etusivulla (HomePagen oma).
         <HomePage models={MODELS} onOpenCatalog={openCatalog} onOpenModel={openModel} />
       )}
-      {/* Etusivulla on oma alatunniste. */}
-      {route.view !== 'home' && (
-        <footer className="footer">
-          Kaikki ohjeet ovat ilmaisia. Mitat millimetreinä — mittaa kahdesti, sahaa kerran.
-        </footer>
-      )}
-    </div>
+    </>
   );
 }
