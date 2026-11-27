@@ -1,7 +1,6 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type MouseEvent } from 'react';
 import { categoryBySlug, CATEGORIES } from './catalog';
 import { CatalogPage } from './components/CatalogPage';
-import { PlanPage } from './components/PlanPage';
 import { TopBar } from './components/TopBar';
 import { HomePage } from './pages/HomePage';
 import type { Category } from './core/types';
@@ -12,6 +11,11 @@ import { parseRoute, routeHref, type Route } from './route';
 // Reititin. Reitit ja URL-muodot on kuvattu tiedostossa src/route.ts.
 
 const BASE = import.meta.env.BASE_URL;
+
+// Ohjesivu (3D-näkymä, @react-three/fiber + drei) ladataan omana pakettinaan, jotta
+// etusivu ja katalogi aukeavat nopeammin. Paketti esiladataan taustalla etusivun jälkeen.
+const loadPlanPage = () => import('./components/PlanPage');
+const PlanPage = lazy(() => loadPlanPage().then((mod) => ({ default: mod.PlanPage })));
 
 /** Tallennetaan history.stateen: mistä näkymästä tähän tultiin (paluulinkki käyttää history.back()). */
 interface HistoryState {
@@ -30,6 +34,17 @@ export default function App() {
   // `visit` kasvaa jokaisella navigoinnilla, jotta ohjesivu alustuu URL:n mitoista uudelleen.
   const [{ route, visit }, setNav] = useState(() => ({ route: currentRoute(), visit: 0 }));
   const { lang, m, t } = useT();
+
+  // Esiladataan ohjesivun paketti, kun selain on joutilas, jotta mallin avaus on heti valmis.
+  useEffect(() => {
+    const preload = () => void loadPlanPage().catch(() => {});
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(preload, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(preload, 1500);
+    return () => clearTimeout(id);
+  }, []);
 
   // Vanhat linkit (/?malli=...) ja muut ei-kanoniset osoitteet → kanoninen muoto.
   useEffect(() => {
@@ -96,14 +111,16 @@ export default function App() {
   if (route.view === 'plan') {
     // Kielen vaihto vaihtaa vain mallin tekstit: key ei muutu, joten käyttäjän mitat säilyvät.
     return (
-      <PlanPage
-        key={visit}
-        model={localizeModel(route.model, lang)}
-        initialValues={route.values}
-        base={BASE}
-        onNavigate={navigate}
-        onBack={backToCatalog}
-      />
+      <Suspense fallback={null}>
+        <PlanPage
+          key={visit}
+          model={localizeModel(route.model, lang)}
+          initialValues={route.values}
+          base={BASE}
+          onNavigate={navigate}
+          onBack={backToCatalog}
+        />
+      </Suspense>
     );
   }
 
