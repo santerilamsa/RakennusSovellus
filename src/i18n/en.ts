@@ -40,7 +40,6 @@ export const en: Messages = {
     drawers: { name: 'Chest of drawers', adjusts: ['opening size', 'drawers'] },
   },
   home: {
-    kicker: 'Parametric building plans',
     titleA: 'Build to ',
     titleB: 'your measurements.',
     lead:
@@ -96,9 +95,6 @@ export const en: Messages = {
     open: 'Open plan',
     drawingLabel: 'Drawing: {name}',
     blueprintCaption: 'WOODEN TABLE · SIDE VIEW · DIMENSIONS IN MM',
-    footerTagline: 'Parametric building plans for the home woodworker.',
-    footerNav: 'Footer',
-    footerNote: 'Prices are rough estimates. Check the dimensions and local regulations before you cut.',
   },
   catalog: {
     title: 'All building plans.',

@@ -1,7 +1,6 @@
 import type { JSX } from 'react';
 import type { Box, Category, ParamValues, ProjectModel } from '../core/types';
 import { getI18n, type I18n, type Lang } from '../i18n';
-import { HammerIcon } from '../components/HammerIcon';
 import './HomePage.css';
 
 export interface HomePageProps {
@@ -36,7 +35,6 @@ export function HomePage({ lang = 'fi', models, onOpenCatalog, onOpenModel }: Ho
       {/* ---- Hero ---- */}
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-text">
-          <p className="home-kicker">{h.kicker}</p>
           <h1 id="home-title" className="home-title">
             {h.titleA}
             <span>{h.titleB}</span>
@@ -124,30 +122,6 @@ export function HomePage({ lang = 'fi', models, onOpenCatalog, onOpenModel }: Ho
           <p className="home-empty">{h.empty}</p>
         )}
       </section>
-
-      {/* ---- Footer ---- */}
-      <footer className="home-footer">
-        <div className="home-footer-brand">
-          <span className="home-footer-mark" aria-hidden="true">
-            <HammerIcon size={22} />
-          </span>
-          <div>
-            <strong>RakennusApp</strong>
-            <p>{h.footerTagline}</p>
-          </div>
-        </div>
-        <nav className="home-footer-nav" aria-label={h.footerNav}>
-          <button type="button" className="home-footer-link" onClick={() => onOpenCatalog()}>
-            {h.allPlans}
-          </button>
-          {HOME_CATEGORIES.slice(0, 3).map((c) => (
-            <button key={c.id} type="button" className="home-footer-link" onClick={() => onOpenCatalog(c.id)}>
-              {m.categories[c.cat].label}
-            </button>
-          ))}
-        </nav>
-        <p className="home-footer-note">{h.footerNote}</p>
-      </footer>
     </div>
   );
 }

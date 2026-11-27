@@ -39,7 +39,6 @@ export const fi = {
     drawers: { name: 'Laatikosto', adjusts: ['aukon koko', 'laatikot'] },
   },
   home: {
-    kicker: 'Parametriset rakennusohjeet',
     titleA: 'Rakenna omilla ',
     titleB: 'mitoillasi.',
     lead:
@@ -95,9 +94,6 @@ export const fi = {
     open: 'Avaa ohje',
     drawingLabel: 'Piirros: {name}',
     blueprintCaption: 'PUUPÖYTÄ · SIVUKUVA · MITAT MM',
-    footerTagline: 'Parametriset rakennusohjeet kotipuusepälle.',
-    footerNav: 'Alatunniste',
-    footerNote: 'Hinnat ovat suuntaa antavia arvioita. Tarkista mitat ja paikalliset määräykset ennen sahaamista.',
   },
   catalog: {
     title: 'Kaikki rakennusohjeet.',
