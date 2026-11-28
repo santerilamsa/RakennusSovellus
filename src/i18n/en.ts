@@ -8,6 +8,11 @@ export const en: Messages = {
     titleCatalog: 'Building plans – RakennusApp',
     titlePlan: '{name} – RakennusApp',
   },
+  loadError: {
+    title: 'The page failed to load',
+    text: 'The app may have been updated or the connection dropped. Please reload the page.',
+    reload: 'Reload',
+  },
   lang: {
     label: 'Language',
     fi: 'Suomi',

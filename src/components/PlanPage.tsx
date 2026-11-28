@@ -114,29 +114,33 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
             />
           </aside>
           <section className="viewer-wrap" aria-label={m.plan.viewerLabel}>
-            <Viewer3D
-              result={result}
-              highlightPartIds={highlightPartIds}
-              activeStep={activeStep}
-              onStepChange={setStepIndex}
-              onAssembleStart={() => setTab('steps')}
-              videoName={model.id}
-              toolbarExtra={
-                steps.length > 0 && (
-                  <button
-                    type="button"
-                    className="viewer3d__btn viewer3d__btn--accent"
-                    title={m.buildMode.openTitle}
-                    onClick={() => {
-                      setTab('steps');
-                      setBuildMode(true);
-                    }}
-                  >
-                    {m.buildMode.open}
-                  </button>
-                )
-              }
-            />
+            {/* Rakennustilan ollessa auki tätä näkymää ei piirretä: muuten sen kokoamisanimaatio
+                jatkuisi taustalla ja vaihtaisi vaihetta käyttäjän alta (ja WebGL-konteksteja olisi kaksi). */}
+            {!buildMode && (
+              <Viewer3D
+                result={result}
+                highlightPartIds={highlightPartIds}
+                activeStep={activeStep}
+                onStepChange={setStepIndex}
+                onAssembleStart={() => setTab('steps')}
+                videoName={model.id}
+                toolbarExtra={
+                  steps.length > 0 && (
+                    <button
+                      type="button"
+                      className="viewer3d__btn viewer3d__btn--accent"
+                      title={m.buildMode.openTitle}
+                      onClick={() => {
+                        setTab('steps');
+                        setBuildMode(true);
+                      }}
+                    >
+                      {m.buildMode.open}
+                    </button>
+                  )
+                }
+              />
+            )}
             {tab === 'steps' && steps[activeStep] && (
               <div className="viewer-caption">
                 {t(m.plan.stepCaption, { n: activeStep + 1, title: steps[activeStep].title })}

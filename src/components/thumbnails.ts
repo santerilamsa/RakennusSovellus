@@ -39,21 +39,36 @@ function notify(key: string) {
   listeners.get(key)?.forEach((fn) => fn());
 }
 
+/** Piirtäjän latauksen uusintaviive: kasvaa jokaisella epäonnistumisella (2 s, 4 s, ... 30 s). */
+export function retryDelay(failures: number): number {
+  return Math.min(2000 * 2 ** (failures - 1), 30_000);
+}
+
+let loadFailures = 0;
+
 async function processQueue() {
-  let mod: Renderer | null = null;
+  let mod: Renderer;
   try {
     mod = await loadRenderer();
+    loadFailures = 0;
   } catch (err) {
-    // Paketin lataus epäonnistui (esim. verkko): yritetään seuraavalla kerralla uudelleen.
+    // Paketin lataus epäonnistui (esim. verkko). Työt jäävät jonoon, ja lataus yritetään
+    // uudelleen viiveellä. Välimuistiin ei merkitä mitään, jotta kuvat piirtyvät myöhemmin.
     rendererModule = null;
+    loadFailures++;
     console.warn('Pikkukuvien piirtäjän lataus epäonnistui', err);
+    window.setTimeout(() => {
+      scheduled = false;
+      if (queue.length > 0) schedule();
+    }, retryDelay(loadFailures));
+    return;
   }
   scheduled = false;
   const job = queue.shift();
   if (job) {
     let url: string | null = null;
     try {
-      if (mod) url = mod.renderResult(job.build());
+      url = mod.renderResult(job.build());
     } catch (err) {
       console.warn('Pikkukuvan piirto epäonnistui', err);
     }
@@ -62,7 +77,7 @@ async function processQueue() {
     pruneCache(cache, inUse);
   }
   if (queue.length > 0) schedule();
-  else mod?.releaseRenderer();
+  else mod.releaseRenderer();
 }
 
 function schedule() {
