@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState, type MouseEvent } from 'react';
 import { categoryBySlug, CATEGORIES } from './catalog';
 import { CatalogPage } from './components/CatalogPage';
+import { LoadErrorBoundary } from './components/LoadErrorBoundary';
+import { clearReloadFlag } from './components/reloadOnce';
 import { TopBar } from './components/TopBar';
 import { HomePage } from './pages/HomePage';
 import type { Category } from './core/types';
@@ -14,7 +16,12 @@ const BASE = import.meta.env.BASE_URL;
 
 // Ohjesivu (3D-näkymä, @react-three/fiber + drei) ladataan omana pakettinaan, jotta
 // etusivu ja katalogi aukeavat nopeammin. Paketti esiladataan taustalla etusivun jälkeen.
-const loadPlanPage = () => import('./components/PlanPage');
+// Onnistunut lataus nollaa latausvirheen uudelleenlatauslipun (ks. reloadOnce.ts).
+const loadPlanPage = () =>
+  import('./components/PlanPage').then((mod) => {
+    clearReloadFlag();
+    return mod;
+  });
 const PlanPage = lazy(() => loadPlanPage().then((mod) => ({ default: mod.PlanPage })));
 
 /** Tallennetaan history.stateen: mistä näkymästä tähän tultiin (paluulinkki käyttää history.back()). */
@@ -111,16 +118,18 @@ export default function App() {
   if (route.view === 'plan') {
     // Kielen vaihto vaihtaa vain mallin tekstit: key ei muutu, joten käyttäjän mitat säilyvät.
     return (
-      <Suspense fallback={null}>
-        <PlanPage
-          key={visit}
-          model={localizeModel(route.model, lang)}
-          initialValues={route.values}
-          base={BASE}
-          onNavigate={navigate}
-          onBack={backToCatalog}
-        />
-      </Suspense>
+      <LoadErrorBoundary messages={m.loadError}>
+        <Suspense fallback={null}>
+          <PlanPage
+            key={visit}
+            model={localizeModel(route.model, lang)}
+            initialValues={route.values}
+            base={BASE}
+            onNavigate={navigate}
+            onBack={backToCatalog}
+          />
+        </Suspense>
+      </LoadErrorBoundary>
     );
   }
 

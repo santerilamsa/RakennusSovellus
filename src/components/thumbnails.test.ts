@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pruneCache } from './thumbnails';
+import { pruneCache, retryDelay } from './thumbnails';
 
 describe('pruneCache', () => {
   const filled = (n: number) => new Map(Array.from({ length: n }, (_, i) => [`k${i}`, `url${i}`]));
@@ -20,5 +20,11 @@ describe('pruneCache', () => {
     const cache = filled(2);
     pruneCache(cache, () => false, 3);
     expect(cache.size).toBe(2);
+  });
+});
+
+describe('retryDelay', () => {
+  it('kasvaa eksponentiaalisesti ja rajautuu 30 sekuntiin', () => {
+    expect([1, 2, 3, 4, 5, 6, 10].map(retryDelay)).toEqual([2000, 4000, 8000, 16000, 30000, 30000, 30000]);
   });
 });

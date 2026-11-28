@@ -1059,3 +1059,15 @@ input[type='range']::-moz-range-thumb {
     padding: 8px 6px;
   }
 }
+
+/* Laiskasti ladattavan sivun latausvirhe (LoadErrorBoundary). */
+.load-error {
+  max-width: 32rem;
+  margin: 4rem auto;
+  text-align: center;
+}
+
+.load-error p {
+  margin: 0.75rem 0 1.5rem;
+  color: var(--steel-600);
+}

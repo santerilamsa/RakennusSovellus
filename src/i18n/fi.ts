@@ -7,6 +7,11 @@ export const fi = {
     titleCatalog: 'Rakennusohjeet – RakennusApp',
     titlePlan: '{name} – RakennusApp',
   },
+  loadError: {
+    title: 'Sivun lataus epäonnistui',
+    text: 'Sovellus on ehkä päivittynyt tai verkkoyhteys katkesi. Lataa sivu uudelleen.',
+    reload: 'Lataa uudelleen',
+  },
   lang: {
     label: 'Kieli',
     fi: 'Suomi',
