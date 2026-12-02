@@ -43,6 +43,9 @@ function ParamRow({
   const { m, t, fmt } = useT();
   const inputId = `param-${p.id}`;
   const pct = ((value - p.min) / (p.max - p.min || 1)) * 100;
+  // Millimetrimitat näytetään myös sentteinä; kirjoittaessa sentit seuraavat luonnosta.
+  const typed = draft?.trim() ? Number(draft.replace(',', '.')) : NaN;
+  const cm = p.unit === 'mm' ? (Number.isFinite(typed) ? typed : value) / 10 : null;
 
   const commit = () => {
     if (draft === null) return;
@@ -55,6 +58,7 @@ function ParamRow({
     <div className="param">
       <div className="param-head">
         <label htmlFor={inputId}>{p.label}</label>
+        {cm !== null && <span className="param-cm">{fmt.num(cm)} cm</span>}
         <span className="param-input">
           <input
             id={inputId}
