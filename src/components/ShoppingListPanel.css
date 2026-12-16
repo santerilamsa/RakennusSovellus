@@ -1,0 +1,137 @@
+/* Ostoslistan toiminnot ja rastit. Tulosteessa näitä ei ole (PrintSheet käyttää pelkkää taulukkoa). */
+
+.shopping-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.shopping-actions .btn {
+  min-height: 44px;
+}
+
+.shopping-progress {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.shopping-status {
+  min-height: 1.4em;
+  margin: 4px 0;
+  font-size: 0.9rem;
+  color: var(--ok);
+}
+
+.shopping-status.error {
+  color: var(--warn-fg);
+}
+
+.shopping-row {
+  cursor: pointer;
+}
+
+.shopping-row:hover {
+  background: var(--wood-50);
+}
+
+.shopping-name label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.shopping-name input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--ok);
+}
+
+.shopping-row.bought td {
+  color: var(--muted);
+}
+
+.shopping-row.bought .shopping-name span {
+  text-decoration: line-through;
+}
+
+/* Puhelin: rivi kahdessa kerroksessa (nimi ja summa, alla määrä ja á-hinta). */
+@media screen and (max-width: 560px) {
+  .shopping-table,
+  .shopping-table tbody,
+  .shopping-table tfoot,
+  .shopping-table .group-row,
+  .shopping-table .group-row th {
+    display: block;
+  }
+
+  .shopping-table thead {
+    display: none;
+  }
+
+  .shopping-table .shopping-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'name name sum'
+      'qty unit sum';
+    align-items: center;
+    column-gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--wood-100);
+  }
+
+  .shopping-table .shopping-row td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .shopping-table .shopping-name {
+    grid-area: name;
+  }
+
+  .shopping-table .shopping-name label {
+    min-height: 40px;
+  }
+
+  /* Sisennys valintaruudun ja välin verran, jotta rivit alkavat samasta kohdasta. */
+  .shopping-table .shopping-row .shopping-qty {
+    grid-area: qty;
+    padding-left: 36px;
+    font-size: 0.9rem;
+  }
+
+  .shopping-table .shopping-row .shopping-unit {
+    grid-area: unit;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .shopping-unit::before {
+    content: attr(data-label) ' ';
+  }
+
+  .shopping-table .shopping-row .shopping-sum {
+    grid-area: sum;
+    font-weight: 600;
+  }
+
+  .shopping-table tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-top: 2px solid var(--steel-800);
+  }
+
+  .shopping-table tfoot th,
+  .shopping-table tfoot td {
+    border-top: 0;
+    padding-inline: 0;
+  }
+}

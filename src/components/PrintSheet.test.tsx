@@ -20,5 +20,6 @@ describe('PrintSheet', () => {
     for (const p of model.params) expect(html).toContain(text(p.label));
     for (const step of result.steps) expect(html).toContain(text(step.text));
     for (const part of result.parts) expect(html).toContain(text(part.name));
+    expect(html).not.toMatch(/<(button|input)\b/);
   });
 });

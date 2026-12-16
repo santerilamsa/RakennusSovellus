@@ -11,7 +11,7 @@ import { FastenersToolsPanel } from './FastenersToolsPanel';
 import { BuildMode } from './BuildMode';
 import { ParamPanel } from './ParamPanel';
 import { PrintSheet } from './PrintSheet';
-import { ShoppingListPanel } from './ShoppingListPanel';
+import { ShoppingChecklist } from './ShoppingChecklist';
 import { StepsPanel } from './StepsPanel';
 import { TopBar, type NavigateFn } from './TopBar';
 import { Viewer3D } from './Viewer3D';
@@ -174,7 +174,14 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
             ))}
           </div>
           <div className="tab-panel" role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
-            {tab === 'shopping' && <ShoppingListPanel list={shopping} />}
+            {tab === 'shopping' && (
+              <ShoppingChecklist
+                list={shopping}
+                modelId={model.id}
+                modelName={model.name}
+                href={routeHref({ view: 'plan', model, values }, base)}
+              />
+            )}
             {tab === 'cuts' && <CutListPanel plan={plan} parts={result.parts} />}
             {tab === 'tools' && <FastenersToolsPanel fasteners={result.fasteners} toolIds={result.toolIds} />}
             {tab === 'steps' && (
