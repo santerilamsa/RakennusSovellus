@@ -10,6 +10,7 @@ import { CutListPanel } from './CutListPanel';
 import { FastenersToolsPanel } from './FastenersToolsPanel';
 import { BuildMode } from './BuildMode';
 import { ParamPanel } from './ParamPanel';
+import { PrintSheet } from './PrintSheet';
 import { ShoppingListPanel } from './ShoppingListPanel';
 import { StepsPanel } from './StepsPanel';
 import { TopBar, type NavigateFn } from './TopBar';
@@ -79,29 +80,34 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
             <h1>{model.name}</h1>
             <p className="lead">{model.description}</p>
           </div>
-          <dl className="facts">
-            <div>
-              <dt>{m.plan.difficulty}</dt>
-              <dd>
-                <span className={`difficulty d${model.difficulty}`} aria-label={`${model.difficulty}/3`}>
-                  {[1, 2, 3].map((n) => (
-                    <i key={n} className={n <= model.difficulty ? 'on' : undefined} />
-                  ))}
-                </span>
-                {m.difficulty[model.difficulty]}
-              </dd>
-            </div>
-            <div>
-              <dt>{m.plan.overall}</dt>
-              <dd>
-                {fmt.num(width)} × {fmt.num(depth)} × {fmt.mm(height)}
-              </dd>
-            </div>
-            <div>
-              <dt>{m.plan.cost}</dt>
-              <dd>{shopping.lines.length > 0 ? fmt.eur(shopping.total) : '—'}</dd>
-            </div>
-          </dl>
+          <div className="intro-side">
+            <dl className="facts">
+              <div>
+                <dt>{m.plan.difficulty}</dt>
+                <dd>
+                  <span className={`difficulty d${model.difficulty}`} aria-label={`${model.difficulty}/3`}>
+                    {[1, 2, 3].map((n) => (
+                      <i key={n} className={n <= model.difficulty ? 'on' : undefined} />
+                    ))}
+                  </span>
+                  {m.difficulty[model.difficulty]}
+                </dd>
+              </div>
+              <div>
+                <dt>{m.plan.overall}</dt>
+                <dd>
+                  {fmt.num(width)} × {fmt.num(depth)} × {fmt.mm(height)}
+                </dd>
+              </div>
+              <div>
+                <dt>{m.plan.cost}</dt>
+                <dd>{shopping.lines.length > 0 ? fmt.eur(shopping.total) : '—'}</dd>
+              </div>
+            </dl>
+            <button type="button" className="btn" onClick={() => window.print()}>
+              {m.plan.print}
+            </button>
+          </div>
         </section>
 
         <div className="workspace">
@@ -181,6 +187,7 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
           </div>
         </section>
       </div>
+      <PrintSheet model={model} values={values} result={result} plan={plan} shopping={shopping} />
       {buildMode && (
         <BuildMode
           model={model}

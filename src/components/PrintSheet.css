@@ -1,0 +1,181 @@
+/* Tulostettava ohje: A4, luettavissa mustavalkotulostimella ilman taustagrafiikoita. */
+
+.print-sheet,
+.board-cuts {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  /* Vain tuloste näkyviin: yläpalkki, säätimet, välilehdet, 3D ja rakennustila pois. */
+  #root:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  /* Rakennustila lukitsee vierityksen, mikä katkaisisi tulosteen ensimmäiseen sivuun. */
+  html:has(.print-sheet),
+  html:has(.print-sheet) body {
+    min-height: 0;
+    overflow: visible !important;
+    background: #fff;
+  }
+
+  .print-sheet {
+    display: block;
+    --text: #000;
+    --muted: #333;
+    --wood-100: #bbb;
+    --wood-700: #000;
+    --border: #666;
+    --accent: #000;
+    --accent-dark: #000;
+    --steel-200: #666;
+    --steel-400: #333;
+    --steel-600: #222;
+    --steel-800: #000;
+    color: #000;
+    font-size: 10.5pt;
+    line-height: 1.4;
+  }
+
+  .print-sheet h1 {
+    font-size: 20pt;
+  }
+
+  .print-sheet h2,
+  .print-sheet .sub-title {
+    margin: 6mm 0 2mm;
+    padding-bottom: 1mm;
+    border-bottom: 1.5pt solid #000;
+    font-size: 13pt;
+    break-after: avoid;
+  }
+
+  .print-sheet h3:not(.sub-title) {
+    font-size: 11pt;
+    break-after: avoid;
+  }
+
+  .print-facts,
+  .print-params {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 8mm;
+    margin: 2mm 0 0;
+  }
+
+  .print-facts > div,
+  .print-params > div {
+    display: flex;
+    gap: 1.5mm;
+  }
+
+  .print-sheet dt::after {
+    content: ':';
+  }
+
+  .print-sheet dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  /* Taulukot */
+  .print-sheet .table-wrap {
+    overflow: visible;
+  }
+
+  .print-sheet .data-table th,
+  .print-sheet .data-table td {
+    padding: 1.2mm 2mm;
+  }
+
+  .print-sheet tr,
+  .print-sheet .item-list li,
+  .print-sheet .board,
+  .print-sheet .warning,
+  .print-steps li {
+    break-inside: avoid;
+  }
+
+  /* Loppusumma vain taulukon lopussa, ei jokaisen sivun alareunassa. */
+  .print-sheet tfoot {
+    display: table-row-group;
+  }
+
+  /* Lautakaaviot: osat erottuvat reunaviivoilla, hukka katkoviivalla. */
+  .print-sheet .boards {
+    display: block;
+  }
+
+  .print-sheet .board {
+    margin-bottom: 3mm;
+  }
+
+  .print-sheet .board-bar {
+    height: 11mm;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    gap: 2px;
+  }
+
+  .print-sheet .cut {
+    border: 1pt solid #000;
+    background: none;
+    color: #000;
+  }
+
+  .print-sheet .waste {
+    border: 1pt dashed #777;
+    background: none;
+  }
+
+  /* Kapeiden palojen nimet leikkautuvat kaaviossa, joten ne luetellaan myös tekstinä. */
+  .print-sheet .board-cuts {
+    display: block;
+    margin: 1mm 0 0;
+    font-size: 9pt;
+  }
+
+  .print-sheet .warning {
+    border: 1pt solid #000;
+    background: none;
+    color: #000;
+  }
+
+  .print-sheet .two-col {
+    display: block;
+  }
+
+  .print-sheet .item-list.tools {
+    columns: 2;
+    column-gap: 8mm;
+  }
+
+  .print-sheet .badge {
+    background: none;
+  }
+
+  .print-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .print-steps li {
+    padding: 2mm 0;
+    border-bottom: 0.5pt solid #999;
+  }
+
+  .print-steps p {
+    margin: 1mm 0 0;
+  }
+
+  .print-step-tools {
+    font-size: 9.5pt;
+  }
+}

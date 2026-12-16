@@ -117,6 +117,7 @@ export const en: Messages = {
     overall: 'Overall size (L × W × H)',
     cost: 'Cost estimate',
     viewerLabel: '3D preview',
+    print: 'Print plan',
     stepCaption: 'Step {n}: {title}',
     sectionsLabel: 'Plan sections',
     tabs: { steps: 'Steps', shopping: 'Shopping list', cuts: 'Cut list', tools: 'Screws & tools' },

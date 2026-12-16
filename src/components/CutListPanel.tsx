@@ -129,6 +129,8 @@ function BoardBar({
           />
         )}
       </div>
+      {/* Näkyy vain tulosteessa (PrintSheet.css). */}
+      <p className="board-cuts">{board.cuts.map((c) => `${c.partName} ${fmt.mm(c.length)}`).join(' · ')}</p>
     </li>
   );
 }
