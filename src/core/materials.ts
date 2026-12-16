@@ -1,4 +1,7 @@
-// Materiaali-, kiinnike- ja työkalukirjasto. Hinnat ovat suuntaa-antavia arvioita.
+// Materiaali-, kiinnike- ja työkalukirjasto. Hinnat ovat suuntaa-antavia.
+// Hinnat tarkistettu 16.12.2026 (puutavara K-Rauta, tarvikkeet Puuilo).
+// 22 mm profiilien hinnat ovat vastaavan 21 mm höylälaudan (OM) hintoja.
+// "arvio" = tuotteelle ei löytynyt hintaa.
 
 export interface LumberProfile {
   id: string;
@@ -10,14 +13,14 @@ export interface LumberProfile {
 }
 
 export const PROFILES: LumberProfile[] = [
-  { id: '22x45', label: '22×45', thickness: 22, width: 45, kind: 'höylätty', pricePerMeter: 0.9 },
-  { id: '22x70', label: '22×70', thickness: 22, width: 70, kind: 'höylätty', pricePerMeter: 1.3 },
-  { id: '22x95', label: '22×95', thickness: 22, width: 95, kind: 'höylätty', pricePerMeter: 1.6 },
-  { id: '22x120', label: '22×120', thickness: 22, width: 120, kind: 'höylätty', pricePerMeter: 2.1 },
-  { id: '22x145', label: '22×145', thickness: 22, width: 145, kind: 'höylätty', pricePerMeter: 2.6 },
-  { id: '22x195', label: '22×195', thickness: 22, width: 195, kind: 'höylätty', pricePerMeter: 3.6 },
-  { id: '28x95', label: '28×95', thickness: 28, width: 95, kind: 'höylätty', pricePerMeter: 2.0 },
-  { id: '42x42', label: '42×42', thickness: 42, width: 42, kind: 'höylätty', pricePerMeter: 1.5 },
+  { id: '22x45', label: '22×45', thickness: 22, width: 45, kind: 'höylätty', pricePerMeter: 1.35 }, // arvio
+  { id: '22x70', label: '22×70', thickness: 22, width: 70, kind: 'höylätty', pricePerMeter: 2.1 }, // arvio
+  { id: '22x95', label: '22×95', thickness: 22, width: 95, kind: 'höylätty', pricePerMeter: 2.9 },
+  { id: '22x120', label: '22×120', thickness: 22, width: 120, kind: 'höylätty', pricePerMeter: 3.85 },
+  { id: '22x145', label: '22×145', thickness: 22, width: 145, kind: 'höylätty', pricePerMeter: 4.35 }, // arvio
+  { id: '22x195', label: '22×195', thickness: 22, width: 195, kind: 'höylätty', pricePerMeter: 5.85 }, // arvio
+  { id: '28x95', label: '28×95', thickness: 28, width: 95, kind: 'höylätty', pricePerMeter: 2.9 }, // arvio
+  { id: '42x42', label: '42×42', thickness: 42, width: 42, kind: 'höylätty', pricePerMeter: 2.65 }, // lähin koko 45×45
   { id: '48x48', label: '48×48', thickness: 48, width: 48, kind: 'höylätty', pricePerMeter: 1.7 },
   { id: '48x98', label: '48×98', thickness: 48, width: 98, kind: 'höylätty', pricePerMeter: 2.9 },
   { id: '48x148', label: '48×148', thickness: 48, width: 148, kind: 'höylätty', pricePerMeter: 4.4 },
@@ -39,11 +42,11 @@ export interface Fastener {
 export const FASTENERS: Fastener[] = [
   { id: 'screw-4x40', name: 'Puuruuvi 4×40', packSize: 200, packPrice: 9.9 },
   { id: 'screw-4.5x50', name: 'Puuruuvi 4,5×50', packSize: 200, packPrice: 11.9 },
-  { id: 'screw-5x80', name: 'Puuruuvi 5×80', packSize: 100, packPrice: 12.9 },
-  { id: 'screw-6x120', name: 'Puuruuvi 6×120', packSize: 50, packPrice: 14.9 },
-  { id: 'wall-plug-8', name: 'Yleistulppa 8 mm', packSize: 20, packPrice: 4.5 },
-  { id: 'hinge-60', name: 'Sarana 60 mm', packSize: 2, packPrice: 6.9 },
-  { id: 'lid-stay', name: 'Kannen tukivarsi', packSize: 1, packPrice: 9.9 },
+  { id: 'screw-5x80', name: 'Puuruuvi 5×80', packSize: 100, packPrice: 8.49 },
+  { id: 'screw-6x120', name: 'Puuruuvi 6×120', packSize: 80, packPrice: 11.99 },
+  { id: 'wall-plug-8', name: 'Yleistulppa 8 mm', packSize: 18, packPrice: 4.79 },
+  { id: 'hinge-60', name: 'Sarana 60 mm', packSize: 2, packPrice: 4.49 },
+  { id: 'lid-stay', name: 'Kannen tukivarsi', packSize: 1, packPrice: 9.9 }, // arvio
   { id: 'glue-wood', name: 'Puuliima D3 (750 ml)', packSize: 1, packPrice: 11.5 },
 ];
 
