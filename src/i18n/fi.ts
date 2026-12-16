@@ -116,6 +116,7 @@ export const fi = {
     overall: 'Ulkomitat (P × L × K)',
     cost: 'Hinta-arvio',
     viewerLabel: '3D-esikatselu',
+    print: 'Tulosta ohje',
     stepCaption: 'Vaihe {n}: {title}',
     sectionsLabel: 'Ohjeen osiot',
     tabs: { steps: 'Vaiheet', shopping: 'Ostoslista', cuts: 'Sahauslista', tools: 'Ruuvit ja työkalut' },
