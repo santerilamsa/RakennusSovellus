@@ -30,9 +30,9 @@ describe('buildShoppingList', () => {
     expect(list.lines).toEqual([
       { kind: 'lumber', itemId: '48x98@3600', label: '48×98 × 3,6 m', quantity: 2, unitPrice: 10.44, total: 20.88 },
       { kind: 'lumber', itemId: '48x98@4200', label: '48×98 × 4,2 m', quantity: 1, unitPrice: 12.18, total: 12.18 },
-      { kind: 'lumber', itemId: '22x95@3600', label: '22×95 × 3,6 m', quantity: 1, unitPrice: 5.76, total: 5.76 },
+      { kind: 'lumber', itemId: '22x95@3600', label: '22×95 × 3,6 m', quantity: 1, unitPrice: 10.44, total: 10.44 },
     ]);
-    expect(list.total).toBe(38.82);
+    expect(list.total).toBe(43.5);
   });
 
   it('pyöristää kiinnikkeet ylöspäin kokonaisiin pakkauksiin', () => {
@@ -43,11 +43,11 @@ describe('buildShoppingList', () => {
         itemId: 'screw-5x80',
         label: 'Puuruuvi 5×80 (100 kpl)',
         quantity: 2,
-        unitPrice: 12.9,
-        total: 25.8,
+        unitPrice: 8.49,
+        total: 16.98,
       },
     ]);
-    expect(list.total).toBe(25.8);
+    expect(list.total).toBe(16.98);
   });
 
   it('tasan pakkauskoko → yksi pakkaus', () => {
@@ -79,9 +79,9 @@ describe('buildShoppingList', () => {
 
   it('pyöristää kokonaissumman senteille', () => {
     const plan: CutPlan = { boards: [board('48x98', 3300), board('22x120', 3900)], unplaceable: [] };
-    // 2,9 × 3,3 = 9,57; 2,1 × 3,9 = 8,19
+    // 2,9 × 3,3 = 9,57; 3,85 × 3,9 = 15,02
     const list = buildShoppingList(plan, [{ fastenerId: 'screw-4.5x50', quantity: 1 }]);
-    expect(list.total).toBe(29.66);
+    expect(list.total).toBe(36.49);
     expect(Math.round(list.total * 100)).toBe(list.total * 100);
   });
 

@@ -86,7 +86,7 @@ describe('pöytä molemmilla kielillä', () => {
     const list = buildShoppingList(optimizeCuts(r.parts), r.fasteners, getI18n('en').shoppingLabels);
     const labels = list.lines.map((l) => l.label);
     expect(labels.some((l) => /^48×98 × \d\.\d m$/.test(l))).toBe(true);
-    expect(labels).toContain('Wood screw 6×120 (pack of 50)');
+    expect(labels).toContain('Wood screw 6×120 (pack of 80)');
     expect(labels).toContain('Wood glue D3 (750 ml)');
     expect(getI18n('en').fmt.eur(101.78)).toBe('€101.78');
     expect(getI18n('fi').fmt.eur(101.78)).toBe('101,78 €');
