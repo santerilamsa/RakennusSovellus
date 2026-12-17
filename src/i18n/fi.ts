@@ -29,7 +29,7 @@ export const fi = {
     storage: { label: 'Säilytys', hint: 'Hyllyt, laatikot, kaapit' },
     outdoor: { label: 'Piha', hint: 'Penkit, pöydät, katokset' },
     garden: { label: 'Puutarha', hint: 'Kasvulaatikot, kompostit' },
-    kids: { label: 'Lapset', hint: 'Majat, hiekkalaatikot' },
+    kids: { label: 'Lapset', hint: 'Tuolit, pöydät, hiekkalaatikot' },
   },
   difficulty: { 1: 'Helppo', 2: 'Keskitaso', 3: 'Vaativa' },
   units: { mm: 'mm', kpl: 'kpl' },
@@ -37,7 +37,6 @@ export const fi = {
   pcsOne: '{n} kpl',
   upcoming: {
     'outdoor-bench': { name: 'Ulkopenkki', adjusts: ['pituus', 'istuinkorkeus'] },
-    'kids-chair': { name: 'Lasten tuoli', adjusts: ['istuinkorkeus', 'leveys'] },
     'lumber-rack': { name: 'Lautateline', adjusts: ['korkeus', 'varret', 'tasot'] },
     drawers: { name: 'Laatikosto', adjusts: ['aukon koko', 'laatikot'] },
   },

@@ -19,6 +19,10 @@ import { createPlanterModel } from "./planter";
 import { createCompostBinModel } from "./compostBin";
 import { createTrellisModel } from "./trellis";
 import { createPlantStandModel } from "./plantStand";
+import { createKidsChairModel } from "./kidsChair";
+import { createKidsTableModel } from "./kidsTable";
+import { createSandboxModel } from "./sandbox";
+import { createToyBoxModel } from "./toyBox";
 
 /** Mallien tehtaat: kieli vaikuttaa vain teksteihin, ei laskentaan. */
 const FACTORIES: ((lang: Lang) => ProjectModel)[] = [
@@ -41,6 +45,10 @@ const FACTORIES: ((lang: Lang) => ProjectModel)[] = [
   createCompostBinModel,
   createTrellisModel,
   createPlantStandModel,
+  createKidsChairModel,
+  createKidsTableModel,
+  createSandboxModel,
+  createToyBoxModel,
 ];
 
 const BY_LANG = Object.fromEntries(

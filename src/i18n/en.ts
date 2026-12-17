@@ -30,7 +30,7 @@ export const en: Messages = {
     storage: { label: 'Storage', hint: 'Shelves, boxes, cabinets' },
     outdoor: { label: 'Yard', hint: 'Benches, tables, shelters' },
     garden: { label: 'Garden', hint: 'Raised beds, compost bins' },
-    kids: { label: 'Kids', hint: 'Playhouses, sandboxes' },
+    kids: { label: 'Kids', hint: 'Chairs, tables, sandboxes' },
   },
   difficulty: { 1: 'Easy', 2: 'Intermediate', 3: 'Advanced' },
   units: { mm: 'mm', kpl: 'pcs' },
@@ -38,7 +38,6 @@ export const en: Messages = {
   pcsOne: '{n} pc',
   upcoming: {
     'outdoor-bench': { name: 'Outdoor bench', adjusts: ['length', 'seat height'] },
-    'kids-chair': { name: "Kids' chair", adjusts: ['seat height', 'width'] },
     'lumber-rack': { name: 'Lumber rack', adjusts: ['height', 'arms', 'levels'] },
     drawers: { name: 'Chest of drawers', adjusts: ['opening size', 'drawers'] },
   },
