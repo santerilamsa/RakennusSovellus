@@ -28,7 +28,7 @@ export const en: Messages = {
     furniture: { label: 'Furniture', hint: 'Chairs, tables, benches, stands' },
     workshop: { label: 'Workshop', hint: 'Workbenches, sawhorses, racks' },
     storage: { label: 'Storage', hint: 'Shelves, boxes, cabinets' },
-    outdoor: { label: 'Yard', hint: 'Benches, tables, shelters' },
+    outdoor: { label: 'Yard', hint: 'Benches, tables, firewood rack, bird feeder' },
     garden: { label: 'Garden', hint: 'Raised beds, compost bins' },
     kids: { label: 'Kids', hint: 'Chairs, tables, sandboxes' },
   },
@@ -37,7 +37,6 @@ export const en: Messages = {
   pcs: '{n} pcs',
   pcsOne: '{n} pc',
   upcoming: {
-    'outdoor-bench': { name: 'Outdoor bench', adjusts: ['length', 'seat height'] },
     'lumber-rack': { name: 'Lumber rack', adjusts: ['height', 'arms', 'levels'] },
     drawers: { name: 'Chest of drawers', adjusts: ['opening size', 'drawers'] },
   },
