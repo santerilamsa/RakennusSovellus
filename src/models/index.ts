@@ -26,6 +26,9 @@ import { createToyBoxModel } from "./toyBox";
 import { createNightstandModel } from "./nightstand";
 import { createTvStandModel } from "./tvStand";
 import { createEntryBenchModel } from "./entryBench";
+import { createOutdoorBenchModel } from "./outdoorBench";
+import { createFirewoodRackModel } from "./firewoodRack";
+import { createBirdFeederModel } from "./birdFeeder";
 
 /** Mallien tehtaat: kieli vaikuttaa vain teksteihin, ei laskentaan. */
 const FACTORIES: ((lang: Lang) => ProjectModel)[] = [
@@ -37,6 +40,9 @@ const FACTORIES: ((lang: Lang) => ProjectModel)[] = [
   createEntryBenchModel,
   createOutdoorChairModel,
   createPicnicTableModel,
+  createOutdoorBenchModel,
+  createFirewoodRackModel,
+  createBirdFeederModel,
   createWallBarModel,
   createWallShelfModel,
   createStorageShelfModel,
