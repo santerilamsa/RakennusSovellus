@@ -36,7 +36,6 @@ export interface UpcomingPlan {
 }
 
 export const UPCOMING_PLANS: UpcomingPlan[] = [
-  { id: 'workbench', name: 'Työpenkki', category: 'workshop', adjusts: ['pituus', 'syvyys', 'korkeus'] },
   { id: 'planter', name: 'Kasvatuslaatikko', category: 'garden', adjusts: ['pituus', 'leveys', 'korkeus'] },
   { id: 'outdoor-bench', name: 'Ulkopenkki', category: 'outdoor', adjusts: ['pituus', 'istuinkorkeus'] },
   { id: 'kids-chair', name: 'Lasten tuoli', category: 'kids', adjusts: ['istuinkorkeus', 'leveys'] },

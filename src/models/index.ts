@@ -11,6 +11,10 @@ import { createCubeShelfModel } from "./cubeShelf";
 import { createStepShelfModel } from "./stepShelf";
 import { createWallBarModel } from "./wallBar";
 import { createWallShelfModel } from "./wallShelf";
+import { createWorkbenchModel } from "./workbench";
+import { createSawhorseModel } from "./sawhorse";
+import { createToolBoardModel } from "./toolBoard";
+import { createToolboxModel } from "./toolbox";
 
 /** Mallien tehtaat: kieli vaikuttaa vain teksteihin, ei laskentaan. */
 const FACTORIES: ((lang: Lang) => ProjectModel)[] = [
@@ -25,6 +29,10 @@ const FACTORIES: ((lang: Lang) => ProjectModel)[] = [
   createCubeShelfModel,
   createStepShelfModel,
   createStorageChestModel,
+  createWorkbenchModel,
+  createSawhorseModel,
+  createToolBoardModel,
+  createToolboxModel,
 ];
 
 const BY_LANG = Object.fromEntries(
