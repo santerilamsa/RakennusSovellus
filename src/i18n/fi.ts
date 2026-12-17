@@ -209,6 +209,9 @@ export const fi = {
     noFrames: 'Tässä vaiheessa ei lisätä uusia osia.',
   },
   viewer: {
+    noWebglTitle: '3D-esikatselu ei ole käytettävissä',
+    noWebglText: '3D-esikatselu ei ole käytettävissä tässä selaimessa. Mitat, sahauslista ja ohjeet toimivat normaalisti.',
+    noWebglHint: 'Kokeile käynnistää selain uudelleen tai ottaa laitteistokiihdytys käyttöön.',
     emptyLabel: 'Ei esikatseltavia osia',
     emptyTitle: 'Ei esikatseltavaa',
     emptyText: 'Osia ei ole vielä — säädä mittoja tai valitse rakennusohje.',

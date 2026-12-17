@@ -14,6 +14,8 @@ import * as THREE from 'three';
 import { buildAssemblyPlan, pieceProgress, stageAt, type AssemblyPiece } from '../core/assembly';
 import type { Box, BuildResult } from '../core/types';
 import { useT, type I18n } from '../i18n';
+import { Viewer3DBoundary } from './Viewer3DBoundary';
+import { canWebGL } from './webgl';
 import './Viewer3D.css';
 
 interface Props {
@@ -81,7 +83,37 @@ function sceneDims(result: BuildResult): Dims {
   };
 }
 
-export function Viewer3D({
+/** 3D-näkymä, joka korvautuu ilmoituksella, jos WebGL ei ole käytettävissä. */
+export function Viewer3D(props: Props) {
+  const { m } = useT();
+  const [supported] = useState(() => canWebGL());
+  const fallback = (
+    <div className="viewer3d viewer3d--empty" role="status">
+      <div className="viewer3d__empty">
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+          <path
+            d="M24 5 41 14.5v19L24 43 7 33.5v-19L24 5Zm0 0v19m0 0 17-9.5M24 24 7 14.5M24 24v19"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <p className="viewer3d__empty-title">{m.viewer.noWebglTitle}</p>
+        <p className="viewer3d__empty-text">{m.viewer.noWebglText}</p>
+        <p className="viewer3d__empty-text">{m.viewer.noWebglHint}</p>
+      </div>
+    </div>
+  );
+  if (!supported) return fallback;
+  return (
+    <Viewer3DBoundary fallback={fallback}>
+      <Viewer3DInner {...props} />
+    </Viewer3DBoundary>
+  );
+}
+
+function Viewer3DInner({
   result,
   highlightPartIds,
   activeStep,
