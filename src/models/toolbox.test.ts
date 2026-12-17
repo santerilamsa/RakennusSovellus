@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { BuildResult, ParamValues } from '../core/types';
 import { expectSoundGeometry, expectValidReferences, faceContact, part, range } from './geometry.testutil';
-import { sideBoardLevels, toolboxModel } from './toolbox';
+import { sideBoardWidth, toolboxModel } from './toolbox';
 
 const defaults = (): ParamValues => Object.fromEntries(toolboxModel.params.map((p) => [p.id, p.default]));
 const build = (over: ParamValues = {}): BuildResult => toolboxModel.build({ ...defaults(), ...over });
 
 const combos: ParamValues[] = [];
-for (const length of [400, 550, 800])
-  for (const height of [360, 400, 450, 500, 560]) combos.push({ length, height });
+for (const length of [400, 600, 800])
+  for (const height of [300, 340, 360, 400, 450]) combos.push({ length, height });
 
 describe('toolboxModel', () => {
   it('oletusarvoilla rakentuu kuvan mukaisesti', () => {
@@ -16,22 +16,21 @@ describe('toolboxModel', () => {
     expect(toolboxModel.id).toBe('toolbox');
     expect(toolboxModel.category).toBe('workshop');
     expect(toolboxModel.difficulty).toBe(1);
-    expect(r.overall).toEqual({ width: 550, height: 400, depth: 195 });
-    expect(part(r, 'end')).toMatchObject({ profileId: '22x195', length: 400, quantity: 2 });
-    expect(part(r, 'bottom')).toMatchObject({ profileId: '22x195', length: 506, quantity: 1 });
-    expect(part(r, 'side')).toMatchObject({ profileId: '22x95', length: 506, quantity: 4 }); // (400 − 170) / 95 → 2 / sivu
-    expect(part(r, 'handle')).toMatchObject({ profileId: '48x48', length: 506, quantity: 1 });
+    expect(r.overall).toEqual({ width: 600, height: 360, depth: 195 });
+    expect(part(r, 'end')).toMatchObject({ profileId: '22x195', length: 360, quantity: 2 });
+    expect(part(r, 'bottom')).toMatchObject({ profileId: '22x195', length: 556, quantity: 1 });
+    expect(part(r, 'side')).toMatchObject({ profileId: '22x195', length: 556, quantity: 2 });
+    expect(part(r, 'handle')).toMatchObject({ profileId: '42x42', length: 556, quantity: 1 });
     expect(r.steps.map((s) => s.id)).toEqual(['cut', 'mark', 'base', 'sides', 'handle', 'finish']);
   });
 
-  it('sivulautoja on 2–4 per sivu ja käsille jää vähintään 100 mm', () => {
-    expect(sideBoardLevels(360)).toBe(2);
-    expect(sideBoardLevels(560)).toBe(4);
-    for (let height = 360; height <= 560; height += 10) {
-      const levels = sideBoardLevels(height);
-      expect(levels).toBeGreaterThanOrEqual(2);
-      expect(height - 48 - (22 + levels * 95)).toBeGreaterThanOrEqual(100);
-      expect(height - 48 - (22 + levels * 95)).toBeLessThan(100 + 95);
+  it('sivulaudan leveys seuraa korkeutta ja käsille jää vähintään 100 mm', () => {
+    expect(sideBoardWidth(300)).toBe(120);
+    expect(sideBoardWidth(340)).toBe(145);
+    expect(sideBoardWidth(360)).toBe(195);
+    for (let height = 300; height <= 450; height += 10) {
+      const w = sideBoardWidth(height);
+      expect(height - 42 - (22 + w)).toBeGreaterThanOrEqual(100);
     }
   });
 
@@ -68,17 +67,17 @@ describe('toolboxModel', () => {
   it('ruuvit eivät tule läpi', () => {
     const r = build();
     expect(50 - 22).toBeLessThan(part(r, 'bottom').placements[0].sz); // 4,5×50 päätylaudasta pohjan päähän (195 mm leveä)
-    expect(50 - 22).toBeLessThan(95); // sivulaudan pää
-    expect(80 - 22).toBeLessThan(part(r, 'handle').placements[0].sx); // 5×80 kantopuun päähän (58 mm)
+    expect(50 - 22).toBeLessThan(95); // sivulaudan pää (leveys ≥ 95)
+    expect(80 - 22).toBeLessThan(part(r, 'handle').length); // 5×80 kantopuun päähän: 58 mm pitkään puuhun
     expect(40 - 22).toBeLessThan(95); // 4×40 pohjasta sivulaudan alareunaan
   });
 
   it('vaiheissa on todelliset mitat ja korostukset osuvat osiin', () => {
     const r = build();
     const all = r.steps.map((s) => s.text).join(' ');
-    expect(all).toContain('400 mm');
-    expect(all).toContain('506 mm');
-    expect(all).toContain('212 mm'); // sivulautojen yläreuna 22 + 2 × 95 = 212
+    expect(all).toContain('360 mm');
+    expect(all).toContain('556 mm');
+    expect(all).toContain('217 mm'); // sivulautojen yläreuna 22 + 195 = 217
     const step = (id: string) => r.steps.find((s) => s.id === id)!;
     expect(step('mark').assemblesPartIds).toEqual([]);
     expect(step('base').highlightPartIds).toEqual(['end', 'bottom']);

@@ -8,7 +8,7 @@ import { createToolboxModel } from './toolbox';
 
 // Kieli vaikuttaa vain teksteihin: osat, mitat, määrät ja ostoslistan luvut ovat identtiset.
 
-const CASES: ParamValues[] = [{}, { length: 400, height: 360 }, { length: 800, height: 560 }, { length: 530, height: 450 }];
+const CASES: ParamValues[] = [{}, { length: 400, height: 300 }, { length: 800, height: 450 }, { length: 530, height: 340 }];
 
 const fiModel = createToolboxModel('fi');
 const enModel = createToolboxModel('en');
