@@ -36,7 +36,6 @@ export const fi = {
   pcs: '{n} kpl',
   pcsOne: '{n} kpl',
   upcoming: {
-    planter: { name: 'Kasvatuslaatikko', adjusts: ['pituus', 'leveys', 'korkeus'] },
     'outdoor-bench': { name: 'Ulkopenkki', adjusts: ['pituus', 'istuinkorkeus'] },
     'kids-chair': { name: 'Lasten tuoli', adjusts: ['istuinkorkeus', 'leveys'] },
     'lumber-rack': { name: 'Lautateline', adjusts: ['korkeus', 'varret', 'tasot'] },
