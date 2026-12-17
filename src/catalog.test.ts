@@ -108,6 +108,14 @@ describe('katalogin data', () => {
     expect(entries).toHaveLength(4);
     expect(entries.every((e) => e.kind === 'model')).toBe(true);
   });
+  it('huonekaluissa on viisi valmista ohjetta ja ne näkyvät katalogin suodattimessa', () => {
+    const ids = MODELS.filter((m) => m.category === 'furniture').map((m) => m.id);
+    expect(ids.sort()).toEqual(['chair', 'coffee-table', 'entry-bench', 'nightstand', 'tv-stand']);
+    const entries = filterEntries(catalogEntries(MODELS), 'furniture');
+    expect(entries).toHaveLength(5);
+    expect(entries.every((e) => e.kind === 'model')).toBe(true);
+    for (const id of ['nightstand', 'tv-stand', 'entry-bench']) expect(UPCOMING_PLANS.some((u) => u.id === id)).toBe(false);
+  });
   it('jokaisella mallilla on tunnettu kategoria', () => {
     for (const m of MODELS) expect(CATEGORIES.map((c) => c.id)).toContain(m.category);
   });
