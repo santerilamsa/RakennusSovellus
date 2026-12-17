@@ -85,6 +85,17 @@ describe('katalogin data', () => {
     expect(UPCOMING_PLANS.some((u) => /kärry/i.test(u.name))).toBe(false);
     expect(new Set(UPCOMING_PLANS.map((u) => u.id)).size).toBe(UPCOMING_PLANS.length);
   });
+  it('puutarhakategoriassa on neljä valmista ohjetta eikä kasvatuslaatikko ole enää tulossa', () => {
+    expect(MODELS.filter((m) => m.category === 'garden').map((m) => m.id).sort()).toEqual([
+      'compost-bin',
+      'plant-stand',
+      'planter',
+      'trellis',
+    ]);
+    expect(UPCOMING_PLANS.some((u) => u.id === 'planter')).toBe(false);
+    const entries = catalogEntries(MODELS);
+    expect(filterEntries(entries, 'garden').every((e) => e.kind === 'model')).toBe(true);
+  });
   it('jokaisella mallilla on tunnettu kategoria', () => {
     for (const m of MODELS) expect(CATEGORIES.map((c) => c.id)).toContain(m.category);
   });
