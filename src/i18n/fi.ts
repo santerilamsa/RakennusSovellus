@@ -24,7 +24,7 @@ export const fi = {
     homeLink: 'RakennusApp, etusivu',
   },
   categories: {
-    furniture: { label: 'Huonekalut', hint: 'Tuolit, pöydät, jakkarat' },
+    furniture: { label: 'Huonekalut', hint: 'Tuolit, pöydät, penkit, tasot' },
     workshop: { label: 'Työpaja', hint: 'Työpöydät, pukit, telineet' },
     storage: { label: 'Säilytys', hint: 'Hyllyt, laatikot, kaapit' },
     outdoor: { label: 'Piha', hint: 'Penkit, pöydät, katokset' },

@@ -23,12 +23,18 @@ import { createKidsChairModel } from "./kidsChair";
 import { createKidsTableModel } from "./kidsTable";
 import { createSandboxModel } from "./sandbox";
 import { createToyBoxModel } from "./toyBox";
+import { createNightstandModel } from "./nightstand";
+import { createTvStandModel } from "./tvStand";
+import { createEntryBenchModel } from "./entryBench";
 
 /** Mallien tehtaat: kieli vaikuttaa vain teksteihin, ei laskentaan. */
 const FACTORIES: ((lang: Lang) => ProjectModel)[] = [
   createTableModel,
   createCoffeeTableModel,
   createChairModel,
+  createNightstandModel,
+  createTvStandModel,
+  createEntryBenchModel,
   createOutdoorChairModel,
   createPicnicTableModel,
   createWallBarModel,

@@ -25,7 +25,7 @@ export const en: Messages = {
     homeLink: 'RakennusApp, home',
   },
   categories: {
-    furniture: { label: 'Furniture', hint: 'Chairs, tables, stools' },
+    furniture: { label: 'Furniture', hint: 'Chairs, tables, benches, stands' },
     workshop: { label: 'Workshop', hint: 'Workbenches, sawhorses, racks' },
     storage: { label: 'Storage', hint: 'Shelves, boxes, cabinets' },
     outdoor: { label: 'Yard', hint: 'Benches, tables, shelters' },
