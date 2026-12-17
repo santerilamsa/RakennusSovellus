@@ -50,19 +50,19 @@
 }
 
 .home-btn-primary {
-  background: var(--accent);
+  background: var(--accent-dark);
   color: #fff;
-  box-shadow: 0 3px 0 var(--accent-dark);
+  box-shadow: 0 3px 0 var(--wood-700);
 }
 
 .home-btn-primary:hover {
-  background: var(--accent-dark);
+  background: var(--wood-600);
   transform: translateY(-1px);
 }
 
 .home-btn-primary:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--accent-dark);
+  box-shadow: 0 1px 0 var(--wood-700);
 }
 
 .home-btn-ghost {
@@ -120,18 +120,16 @@ button:hover > .home-arrow {
 
 .home-eyebrow {
   display: inline-block;
-  font-size: 0.78rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  font-size: 0.95rem;
+  font-weight: 700;
   color: var(--accent-dark);
 }
 
 .home-title {
   font-size: clamp(2.6rem, 7vw, 4.6rem);
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   color: var(--steel-900);
 }
 
