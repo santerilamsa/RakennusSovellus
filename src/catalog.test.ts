@@ -96,6 +96,18 @@ describe('katalogin data', () => {
     const entries = catalogEntries(MODELS);
     expect(filterEntries(entries, 'garden').every((e) => e.kind === 'model')).toBe(true);
   });
+  it('lapsikategoriassa on neljä valmista ohjetta eikä lasten tuoli ole enää tulossa', () => {
+    expect(MODELS.filter((m) => m.category === 'kids').map((m) => m.id).sort()).toEqual([
+      'kids-chair',
+      'kids-table',
+      'sandbox',
+      'toy-box',
+    ]);
+    expect(UPCOMING_PLANS.some((u) => u.id === 'kids-chair')).toBe(false);
+    const entries = filterEntries(catalogEntries(MODELS), 'kids');
+    expect(entries).toHaveLength(4);
+    expect(entries.every((e) => e.kind === 'model')).toBe(true);
+  });
   it('jokaisella mallilla on tunnettu kategoria', () => {
     for (const m of MODELS) expect(CATEGORIES.map((c) => c.id)).toContain(m.category);
   });
