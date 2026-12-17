@@ -25,10 +25,31 @@
   --text: var(--steel-900);
   --muted: var(--steel-600);
   --border: var(--wood-200);
+  --steel-300: #a3afba;
   --radius: 10px;
+  --radius-sm: 6px;
   --shadow: 0 1px 2px rgb(60 40 20 / 8%), 0 4px 14px rgb(60 40 20 / 6%);
+  --shadow-lift: 0 2px 4px rgb(60 40 20 / 10%), 0 10px 24px rgb(60 40 20 / 12%);
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Kirjasinasteikko */
+  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-xs: 0.78rem;
+  --text-sm: 0.88rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.6rem, 3vw, 2.1rem);
+
+  /* Välit */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  font-family: var(--font-body);
+  font-size: 17px;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
@@ -50,7 +71,10 @@ body {
 h1,
 h2,
 h3 {
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
   margin: 0;
 }
 
@@ -98,8 +122,10 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
   color: inherit;
   text-decoration: none;
 }
@@ -147,7 +173,7 @@ select {
 }
 
 .topnav a.topnav-cat {
-  color: var(--steel-400);
+  color: var(--steel-300);
 }
 
 .topbar-actions {
@@ -167,15 +193,15 @@ select {
 }
 
 .lang-btn {
-  min-width: 34px;
-  min-height: 30px;
+  min-width: 40px;
+  min-height: 36px;
   padding: 4px 8px;
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: var(--steel-400);
+  color: var(--steel-300);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -196,13 +222,11 @@ select {
 }
 
 .topnav a {
-  padding: 6px 10px;
+  padding: 10px 10px;
   border-radius: 6px;
   color: var(--steel-200);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -246,7 +270,8 @@ select {
 }
 
 .intro h1 {
-  font-size: clamp(1.4rem, 3vw, 1.8rem);
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  font-weight: 800;
   color: var(--wood-700);
 }
 
@@ -254,7 +279,7 @@ select {
   margin: 2px 0 0;
   color: var(--muted);
   max-width: 90ch;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
 }
 
 .intro-side {
@@ -275,20 +300,26 @@ select {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 5px 10px;
+  padding: 6px 12px;
   min-width: 110px;
 }
 
+/* Mitat ja hinta-arvio ovat ohjeen tärkeimmät luvut: ne saavat vahvemman kehyksen. */
+.facts > div:nth-child(n + 2) {
+  border-color: var(--wood-300);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
 .facts dt {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 
 .facts dd {
   margin: 0;
+  font-family: var(--font-display);
   font-weight: 700;
+  font-size: 1.05rem;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -312,13 +343,13 @@ select {
   background: var(--accent);
 }
 
-/* Mitat ja 3D täyttävät ruudun: yläpalkki, otsikkorivi ja alamarginaali vievät noin 225 px. */
+/* Mitat ja 3D täyttävät ruudun: yläpalkki, otsikkorivi ja alamarginaali vievät noin 250 px. */
 .workspace {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
-  height: clamp(420px, calc(100dvh - 225px), 820px);
+  height: clamp(420px, calc(100dvh - 250px), 820px);
   margin-bottom: 16px;
 }
 
@@ -337,11 +368,9 @@ select {
 }
 
 .panel-title {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin-bottom: 8px;
+  font-size: var(--text-md);
+  color: var(--wood-700);
+  margin-bottom: var(--space-2);
 }
 
 .sub-title {
@@ -470,8 +499,8 @@ input[type='range']::-moz-range-thumb {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.75rem;
-  color: var(--steel-400);
+  font-size: var(--text-xs);
+  color: var(--steel-600);
   font-variant-numeric: tabular-nums;
 }
 
@@ -499,7 +528,8 @@ input[type='range']::-moz-range-thumb {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
+  min-height: 44px;
+  padding: 8px 16px;
   border-radius: 8px;
   border: 1px solid var(--wood-300);
   background: var(--wood-50);
@@ -522,14 +552,14 @@ input[type='range']::-moz-range-thumb {
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+  border-color: var(--wood-700);
   color: #fff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
+  background: var(--wood-600);
+  border-color: var(--wood-700);
 }
 
 .btn-ghost {
@@ -622,6 +652,7 @@ input[type='range']::-moz-range-thumb {
   background: transparent;
   color: var(--muted);
   font-weight: 600;
+  min-height: 44px;
   cursor: pointer;
   white-space: nowrap;
   margin-bottom: -1px;
@@ -629,6 +660,7 @@ input[type='range']::-moz-range-thumb {
 
 .tab:hover {
   color: var(--text);
+  background: rgb(255 255 255 / 55%);
 }
 
 .tab.active {
@@ -654,8 +686,9 @@ input[type='range']::-moz-range-thumb {
 
 .empty {
   margin: 0;
-  padding: 20px;
-  border: 2px dashed var(--border);
+  padding: var(--space-5);
+  border: 2px dashed var(--wood-300);
+  background: var(--wood-50);
   border-radius: var(--radius);
   color: var(--muted);
   text-align: center;
@@ -677,7 +710,7 @@ input[type='range']::-moz-range-thumb {
 
 .warning {
   margin-bottom: 12px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-left: 4px solid var(--accent);
   border-radius: 6px;
   background: var(--warn-bg);
@@ -704,9 +737,8 @@ input[type='range']::-moz-range-thumb {
 }
 
 .data-table thead th {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: var(--text-sm);
+  font-weight: 700;
   color: var(--muted);
   border-bottom: 2px solid var(--border);
 }
@@ -765,7 +797,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .board-no {
-  color: var(--steel-400);
+  color: var(--steel-600);
   font-variant-numeric: tabular-nums;
 }
 
@@ -883,7 +915,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .tools li.optional .tool-check {
-  color: var(--steel-400);
+  color: var(--steel-600);
 }
 
 .badge {
@@ -1086,4 +1118,15 @@ input[type='range']::-moz-range-thumb {
 .load-error p {
   margin: 0.75rem 0 1.5rem;
   color: var(--steel-600);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
