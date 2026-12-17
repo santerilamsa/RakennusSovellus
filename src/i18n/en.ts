@@ -210,6 +210,9 @@ export const en: Messages = {
     noFrames: 'No new parts are added in this step.',
   },
   viewer: {
+    noWebglTitle: '3D preview unavailable',
+    noWebglText: 'The 3D preview is not available in this browser. Dimensions, cut list and instructions work as usual.',
+    noWebglHint: 'Try restarting the browser or enabling hardware acceleration.',
     emptyLabel: 'No parts to preview',
     emptyTitle: 'Nothing to preview',
     emptyText: 'There are no parts yet — adjust the dimensions or choose a building plan.',
