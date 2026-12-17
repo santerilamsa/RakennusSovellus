@@ -37,6 +37,7 @@ export function CutListPanel({ plan, parts }: Props) {
               ))}
             </tbody>
           </table>
+          <p className="note">{m.cuts.profileNote}</p>
         </div>
       )}
 

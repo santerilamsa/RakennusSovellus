@@ -79,6 +79,7 @@ export function ShoppingListPanel({ list, isChecked, onToggle }: Props) {
           </tr>
         </tfoot>
       </table>
+      {list.lines.some((l) => l.kind === 'lumber') && <p className="note">{m.shopping.profileNote}</p>}
       <p className="note">{m.shopping.note}</p>
     </div>
   );
