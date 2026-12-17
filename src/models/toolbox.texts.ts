@@ -10,8 +10,8 @@ export interface ToolboxTextCtx {
   D: number;
   /** Päätylautojen väli eli pohjan, sivulautojen ja kantopuun pituus. */
   inner: number;
-  /** Sivulautoja pinossa per sivu. */
-  levels: number;
+  /** Sivulaudan leveys (22×leveys). */
+  sideW: number;
   /** Sivulautojen yläreuna lattiasta. */
   sideTop: number;
   /** Käsille jäävä aukko sivulautojen ja kantopuun välissä. */
@@ -44,11 +44,11 @@ export interface ToolboxTexts {
 const fi: ToolboxTexts = {
   name: 'Työkalulaatikko',
   description:
-    'Perinteinen työkalulaatikko: korkeat päätylaudat, pohja ja matalat sivulaudat sekä kantopuu keskellä. Pituus ja korkeus säädettävissä.',
+    'Perinteinen puinen työkalulaatikko: korkeat päätylaudat, pohja, yksi leveä sivulauta kummallakin sivulla ja kantopuu päätyjen välissä. Pituus ja korkeus säädettävissä.',
   params: {
     length: 'Pituus',
     height: 'Korkeus',
-    heightHelp: 'Kokonaiskorkeus kantopuun yläpintaan asti. Sivulautoja pinotaan niin monta, että käsille jää aukkoa vähintään 100 mm.',
+    heightHelp: 'Kokonaiskorkeus kantopuun yläpintaan asti. Sivulauta valitaan niin leveäksi, että kantopuun alle jää käsille vähintään 100 mm:n aukko.',
   },
   parts: { end: 'Päätylauta', bottom: 'Pohja', side: 'Sivulauta', handle: 'Kantopuu' },
   notes: {
@@ -61,7 +61,7 @@ const fi: ToolboxTexts = {
     cut: {
       title: 'Sahaa osat',
       text: (c) =>
-        `Sahaa 22×195-laudasta 2 päätylautaa ${c.mm(c.H)} mm ja pohja ${c.mm(c.inner)} mm. Sahaa 22×95-laudasta ${c.levels * 2} sivulautaa ${c.mm(c.inner)} mm ja 48×48-puusta kantopuu ${c.mm(c.inner)} mm. ` +
+        `Sahaa 22×195-laudasta 2 päätylautaa ${c.mm(c.H)} mm ja pohja ${c.mm(c.inner)} mm. Sahaa 22×${c.sideW}-laudasta 2 sivulautaa ${c.mm(c.inner)} mm ja 42×42-puusta kantopuu ${c.mm(c.inner)} mm. ` +
         'Merkitse katkaisut kulmaviivaimella: suorat päät pitävät laatikon suorassa.',
     },
     mark: {
@@ -79,8 +79,8 @@ const fi: ToolboxTexts = {
     sides: {
       title: 'Asenna sivulaudat',
       text: (c) =>
-        `Pinoa kummallekin pitkälle sivulle ${c.levels} sivulautaa pohjan päälle päätylautojen väliin, reunat ulkoreunan tasalla ja laudat ilman rakoa. ` +
-        `Ruuvaa jokainen lauta päätylautoihin 2 × 4,5×50 kummastakin päästä esiporattuna ja liimaa liitospinnat. Ruuvaa lisäksi pohjan alta 4×40-ruuveilla alimpiin sivulautoihin (${c.bottomScrews} kpl yhteensä).`,
+        `Aseta kummallekin pitkälle sivulle yksi sivulauta pohjan päälle päätylautojen väliin, ulkoreuna pohjan reunan tasalla. ` +
+        `Ruuvaa jokainen lauta päätylautoihin 2 × 4,5×50 kummastakin päästä esiporattuna ja liimaa liitospinnat. Ruuvaa lisäksi pohjan alta 4×40-ruuveilla sivulautojen alareunaan (${c.bottomScrews} kpl yhteensä).`,
     },
     handle: {
       title: 'Asenna kantopuu',
@@ -100,11 +100,11 @@ const fi: ToolboxTexts = {
 const en: ToolboxTexts = {
   name: 'Toolbox',
   description:
-    'A traditional toolbox: tall end boards, a bottom and low side boards with a carrying handle in the middle. Length and height adjustable.',
+    'A traditional wooden toolbox: tall end boards, a bottom, one wide side board on each side and a carrying handle between the ends. Length and height adjustable.',
   params: {
     length: 'Length',
     height: 'Height',
-    heightHelp: 'Overall height up to the top of the handle. Side boards are stacked as high as leaves at least 100 mm of hand opening.',
+    heightHelp: 'Overall height up to the top of the handle. The side boards are as wide as still leaves at least 100 mm of hand opening under the handle.',
   },
   parts: { end: 'End board', bottom: 'Bottom', side: 'Side board', handle: 'Carrying handle' },
   notes: {
@@ -117,7 +117,7 @@ const en: ToolboxTexts = {
     cut: {
       title: 'Cut the parts',
       text: (c) =>
-        `From 22×195, cut 2 end boards at ${c.mm(c.H)} mm and a bottom at ${c.mm(c.inner)} mm. From 22×95, cut ${c.levels * 2} side boards at ${c.mm(c.inner)} mm, and from 48×48, a handle at ${c.mm(c.inner)} mm. ` +
+        `From 22×195, cut 2 end boards at ${c.mm(c.H)} mm and a bottom at ${c.mm(c.inner)} mm. From 22×${c.sideW}, cut 2 side boards at ${c.mm(c.inner)} mm, and from 42×42, a handle at ${c.mm(c.inner)} mm. ` +
         'Mark every crosscut with a try square: square ends keep the box square.',
     },
     mark: {
@@ -135,8 +135,8 @@ const en: ToolboxTexts = {
     sides: {
       title: 'Fit the side boards',
       text: (c) =>
-        `Stack ${c.levels} side boards on each long side on top of the bottom between the end boards, flush with the outer edge and without gaps. ` +
-        `Screw each board to the end boards with 2 × 4.5×50 at each end, pre-drilled, and glue the joint faces. Also screw up through the bottom into the lowest side boards with 4×40 screws (${c.bottomScrews} in total).`,
+        `Set one side board on each long side on top of the bottom between the end boards, with its outer face flush with the edge of the bottom. ` +
+        `Screw each board to the end boards with 2 × 4.5×50 at each end, pre-drilled, and glue the joint faces. Also screw up through the bottom into the lower edge of the side boards with 4×40 screws (${c.bottomScrews} in total).`,
     },
     handle: {
       title: 'Fit the carrying handle',
