@@ -73,6 +73,14 @@ export function ShoppingListPanel({ list, isChecked, onToggle }: Props) {
           );
         })}
         <tfoot>
+          <tr className="subtotal">
+            <th colSpan={3}>{m.shopping.lumber}</th>
+            <td className="num">{fmt.eur(list.lumberTotal)}</td>
+          </tr>
+          <tr className="subtotal">
+            <th colSpan={3}>{m.shopping.fasteners}</th>
+            <td className="num">{fmt.eur(list.fastenerTotal)}</td>
+          </tr>
           <tr>
             <th colSpan={3}>{m.shopping.grandTotal}</th>
             <td className="num total">{fmt.eur(list.total)}</td>

@@ -19,6 +19,14 @@ export function shoppingText(list: ShoppingList, name: string, url: string, { m,
       );
     }
   }
-  out.push('', `${m.shopping.grandTotal}: ${fmt.eur(list.total)}`, '', m.shopping.textLink, url);
+  out.push(
+    '',
+    ...(list.lumberTotal > 0 ? [`${m.shopping.lumber}: ${fmt.eur(list.lumberTotal)}`] : []),
+    ...(list.fastenerTotal > 0 ? [`${m.shopping.fasteners}: ${fmt.eur(list.fastenerTotal)}`] : []),
+    `${m.shopping.grandTotal}: ${fmt.eur(list.total)}`,
+    '',
+    m.shopping.textLink,
+    url,
+  );
   return out.join('\n');
 }

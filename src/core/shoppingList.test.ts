@@ -18,7 +18,7 @@ describe('formatMeters', () => {
 
 describe('buildShoppingList', () => {
   it('tyhjä syöte → tyhjä lista', () => {
-    expect(buildShoppingList(empty, [])).toEqual({ lines: [], total: 0 });
+    expect(buildShoppingList(empty, [])).toEqual({ lines: [], total: 0, lumberTotal: 0, fastenerTotal: 0 });
   });
 
   it('ryhmittelee sahatavaran profiilin ja pituuden mukaan', () => {
@@ -90,5 +90,20 @@ describe('buildShoppingList', () => {
       { fastenerId: 'glue-wood', quantity: 1 },
     ]);
     expect(list.lines.map((l) => l.kind)).toEqual(['lumber', 'fastener']);
+  });
+
+  it('alasummat: lumberTotal + fastenerTotal === total', () => {
+    const plan: CutPlan = { boards: [board('48x98', 3600), board('22x95', 4200)], unplaceable: [] };
+    const list = buildShoppingList(plan, [
+      { fastenerId: 'screw-5x80', quantity: 130 },
+      { fastenerId: 'glue-wood', quantity: 1 },
+    ]);
+    const sum = (kind: string) =>
+      Math.round(list.lines.filter((l) => l.kind === kind).reduce((s, l) => s + l.total, 0) * 100) / 100;
+    expect(list.lumberTotal).toBe(sum('lumber'));
+    expect(list.fastenerTotal).toBe(sum('fastener'));
+    expect(list.lumberTotal).toBeGreaterThan(0);
+    expect(list.fastenerTotal).toBeGreaterThan(0);
+    expect(Math.round((list.lumberTotal + list.fastenerTotal) * 100)).toBe(Math.round(list.total * 100));
   });
 });

@@ -78,6 +78,10 @@ export function buildShoppingList(
     });
   }
 
-  const total = roundCents(lines.reduce((s, l) => s + l.total, 0));
-  return { lines, total };
+  const sumOf = (kind: ShoppingLine['kind']) =>
+    roundCents(lines.filter((l) => l.kind === kind).reduce((s, l) => s + l.total, 0));
+  const lumberTotal = sumOf('lumber');
+  const fastenerTotal = sumOf('fastener');
+  const total = roundCents(lumberTotal + fastenerTotal);
+  return { lines, total, lumberTotal, fastenerTotal };
 }
