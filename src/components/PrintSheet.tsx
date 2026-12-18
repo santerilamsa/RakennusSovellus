@@ -15,7 +15,7 @@ interface Props {
 
 /** Koko ohje yhtenä tulosteena. Ruudulla piilossa, näkyy vain tulostettaessa (PrintSheet.css). */
 export function PrintSheet({ model, values, result, plan, shopping }: Props) {
-  const { m, fmt, pcs, toolName } = useT();
+  const { m, t, fmt, pcs, toolName } = useT();
   const { width, height, depth } = result.overall;
 
   return (
@@ -31,7 +31,12 @@ export function PrintSheet({ model, values, result, plan, shopping }: Props) {
           </div>
           <div>
             <dt>{m.plan.cost}</dt>
-            <dd>{shopping.lines.length > 0 ? fmt.eur(shopping.total) : '—'}</dd>
+            <dd>
+              {shopping.lines.length > 0 ? fmt.eur(shopping.lumberTotal) : '—'}
+              {shopping.fastenerTotal > 0 && (
+                <small> {t(m.plan.costFasteners, { price: fmt.eur(shopping.fastenerTotal) })}</small>
+              )}
+            </dd>
           </div>
         </dl>
       </header>

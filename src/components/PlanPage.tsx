@@ -101,7 +101,12 @@ export function PlanPage({ model, initialValues, base, onNavigate, onBack }: Pro
               </div>
               <div>
                 <dt>{m.plan.cost}</dt>
-                <dd>{shopping.lines.length > 0 ? fmt.eur(shopping.total) : '—'}</dd>
+                <dd>
+                  {shopping.lines.length > 0 ? fmt.eur(shopping.lumberTotal) : '—'}
+                  {shopping.fastenerTotal > 0 && (
+                    <small>{t(m.plan.costFasteners, { price: fmt.eur(shopping.fastenerTotal) })}</small>
+                  )}
+                </dd>
               </div>
             </dl>
             <button type="button" className="btn" onClick={() => window.print()}>

@@ -315,8 +315,18 @@ select {
   color: var(--muted);
 }
 
+.facts dd small {
+  font-family: var(--font-body, inherit);
+  font-weight: 400;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
 .facts dd {
   margin: 0;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 0;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.05rem;
@@ -759,6 +769,23 @@ input[type='range']::-moz-range-thumb {
   border-top: 2px solid var(--steel-800);
   border-bottom: 0;
   font-weight: 700;
+}
+
+.data-table tfoot .subtotal th,
+.data-table tfoot .subtotal td {
+  border-top: 0;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.data-table tfoot .subtotal:first-child th,
+.data-table tfoot .subtotal:first-child td {
+  border-top: 2px solid var(--steel-800);
+}
+
+.data-table tfoot tr:not(.subtotal) th,
+.data-table tfoot tr:not(.subtotal) td {
+  border-top: 1px solid var(--border);
 }
 
 .data-table .total {

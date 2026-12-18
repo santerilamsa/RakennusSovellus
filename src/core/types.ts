@@ -116,4 +116,8 @@ export interface ShoppingLine {
 export interface ShoppingList {
   lines: ShoppingLine[];
   total: number;
+  /** Puutavarariviien summa (total = lumberTotal + fastenerTotal). */
+  lumberTotal: number;
+  /** Kiinnikerivien summa kokonaisina pakkauksina. */
+  fastenerTotal: number;
 }

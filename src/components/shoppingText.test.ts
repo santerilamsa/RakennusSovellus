@@ -9,6 +9,8 @@ const list: ShoppingList = {
     { kind: 'fastener', itemId: 'screw-5x80', label: 'Puuruuvi 5×80 (100 kpl)', quantity: 1, unitPrice: 12, total: 12 },
   ],
   total: 40.5,
+  lumberTotal: 28.5,
+  fastenerTotal: 12,
 };
 const url = 'https://example.test/ohjeet/table?length=1800';
 
@@ -27,6 +29,8 @@ describe('shoppingText', () => {
         'Kiinnikkeet ja tarvikkeet',
         '- Puuruuvi 5×80 (100 kpl): 1 kpl à 12,00 € = 12,00 €',
         '',
+        'Puutavara: 28,50 €',
+        'Kiinnikkeet ja tarvikkeet: 12,00 €',
         'Yhteensä (arvio): 40,50 €',
         '',
         'Mitoitettu ohje:',
@@ -36,7 +40,7 @@ describe('shoppingText', () => {
   });
 
   it('englanniksi, ja tyhjä ryhmä jätetään pois', () => {
-    const text = plain(shoppingText({ lines: [list.lines[0]], total: 28.5 }, 'Table', url, getI18n('en')));
+    const text = plain(shoppingText({ lines: [list.lines[0]], total: 28.5, lumberTotal: 28.5, fastenerTotal: 0 }, 'Table', url, getI18n('en')));
     expect(text).toContain('Table – shopping list');
     expect(text).toContain('3 pcs @ €9.50 = €28.50');
     expect(text).not.toContain('Fasteners');
